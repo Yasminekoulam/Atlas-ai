@@ -26,22 +26,18 @@ Atlas Habitat demande un apport minimum de 10 % du prix du bien.
 
 Les frais de dossier du crédit Atlas Habitat sont de 1 500 MAD.
 
-## Règle d'octroi
+## Règle d'octroi du crédit Atlas Habitat
 
-Les mensualités ne doivent pas dépasser 40 % des revenus mensuels du client (taux d'endettement maximum de 40 %).
+Pour le crédit Atlas Habitat, les mensualités ne doivent pas dépasser 40 % des revenus mensuels du client (taux d'endettement maximum de 40 %).
 
 ## Simuler son crédit
 
 Pour connaître la mensualité exacte, utilisez l'outil de simulation de crédit de l'assistant.
 
-## Questions fréquentes
+## Questions fréquentes sur le crédit Atlas Habitat
 
-**Quel est le taux d'Atlas Habitat ?** 4,5 % par an.
-
-**Quelle est la durée maximale ?** 300 mois, soit 25 ans.
-
-**Quel apport faut-il ?** Au minimum 10 %.
-
-**Quel montant puis-je emprunter ?** De 100 000 MAD à 3 000 000 MAD.
-
-**Quels sont les frais de dossier ?** 1 500 MAD.
+**Quel est le taux du crédit Atlas Habitat ?** 4,5 % par an.
+**Quelle est la durée maximale du crédit Atlas Habitat ?** 300 mois, soit 25 ans.
+**Quel apport faut-il pour Atlas Habitat ?** Au minimum 10 % du prix du bien.
+**Quel montant puis-je emprunter avec Atlas Habitat ?** De 100 000 MAD à 3 000 000 MAD.
+**Quels sont les frais de dossier du crédit Atlas Habitat ?** 1 500 MAD.
