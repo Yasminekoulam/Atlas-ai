@@ -1,4 +1,6 @@
-from securite import masquer_carte, masquer_rib, masquer_texte
+import pytest
+from db import seed
+from securite import masquer_carte, masquer_rib, masquer_texte, verifier_identifiants
 
 
 def test_masquer_carte():
@@ -21,3 +23,27 @@ def test_masquer_texte_cache_carte_et_rib():
 def test_masquer_texte_ne_touche_pas_aux_montants():
     texte = "Crédit de 120 000 MAD sur 60 mois, appelez le 0522000000."
     assert masquer_texte(texte) == texte
+
+@pytest.fixture
+def base_neuve():
+    """Recrée la base. Seuls les tests qui la demandent en paramètre l'utilisent."""
+    seed.main()
+
+
+def test_connexion_reussie(base_neuve):
+    utilisateur = verifier_identifiants("client.salma", "atlas2026")
+    assert utilisateur["id"] == 4
+    assert utilisateur["role"] == "client"
+
+
+def test_le_hash_ne_sort_jamais(base_neuve):
+    utilisateur = verifier_identifiants("client.salma", "atlas2026")
+    assert "mot_de_passe_hash" not in utilisateur
+
+
+def test_mauvais_mot_de_passe(base_neuve):
+    assert verifier_identifiants("client.salma", "faux") is None
+
+
+def test_identifiant_inconnu(base_neuve):
+    assert verifier_identifiants("personne", "atlas2026") is None
