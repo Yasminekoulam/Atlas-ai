@@ -1,7 +1,6 @@
 import pytest
 from db import seed
-from securite import masquer_carte, masquer_rib, masquer_texte, verifier_identifiants
-
+from securite import *
 
 def test_masquer_carte():
     assert masquer_carte("4000123412341234") == "**** **** **** 1234"
@@ -47,3 +46,42 @@ def test_mauvais_mot_de_passe(base_neuve):
 
 def test_identifiant_inconnu(base_neuve):
     assert verifier_identifiants("personne", "atlas2026") is None
+
+# --- Autorisations ---
+
+def connecter(identifiant):
+    """Raccourci : connecte un compte de test (mot de passe commun du seed)."""
+    return verifier_identifiants(identifiant, "atlas2026")
+
+
+def test_client_ne_voit_que_lui_meme(base_neuve):
+    salma = connecter("client.salma")                                # id 4
+    assert verifier_acces(salma, "consulter_solde", client_id=4) is True
+    assert verifier_acces(salma, "consulter_solde", client_id=5) is False   # Karim
+
+
+def test_conseiller_ne_voit_que_son_portefeuille(base_neuve):
+    nadia = connecter("conseiller.nadia")                            # conseillère de Salma
+    assert verifier_acces(nadia, "bloquer_carte", client_id=4) is True
+    assert verifier_acces(nadia, "bloquer_carte", client_id=5) is False     # Karim est chez Youssef
+
+
+def test_conformite_voit_tout_mais_ne_cree_pas_de_reclamation(base_neuve):
+    omar = connecter("conformite.omar")
+    assert verifier_acces(omar, "consulter_solde", client_id=4) is True
+    assert verifier_acces(omar, "consulter_solde", client_id=5) is True
+    assert verifier_acces(omar, "ouvrir_reclamation", client_id=4) is False
+
+
+def test_journal_audit_reserve_a_la_conformite(base_neuve):
+    assert verifier_acces(connecter("client.salma"), "consulter_audit") is False
+    assert verifier_acces(connecter("conseiller.nadia"), "consulter_audit") is False
+    assert verifier_acces(connecter("conformite.omar"), "consulter_audit") is True
+
+
+def test_action_inconnue_refusee(base_neuve):
+    assert verifier_acces(connecter("conformite.omar"), "supprimer_compte") is False
+
+
+def test_simulation_sans_client(base_neuve):
+    assert verifier_acces(connecter("client.salma"), "simuler_credit") is True

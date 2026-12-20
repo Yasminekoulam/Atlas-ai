@@ -44,3 +44,41 @@ def verifier_identifiants(identifiant, mot_de_passe):
         return None
     del utilisateur["mot_de_passe_hash"]   # l'empreinte ne doit jamais sortir de cette couche
     return utilisateur
+
+    # ---------------------------------------------------------------------------
+# 3. Autorisations 
+# ---------------------------------------------------------------------------
+
+PERMISSIONS = {
+    "simuler_credit":     {"client", "conseiller", "conformite"},
+    "consulter_solde":    {"client", "conseiller", "conformite"},
+    "bloquer_carte":      {"client", "conseiller", "conformite"},
+    "ouvrir_reclamation": {"client", "conseiller"},
+    "consulter_audit":    {"conformite"},
+}
+
+
+def est_dans_le_perimetre(utilisateur, client_id):
+    """Ce client fait-il partie de ceux que cet utilisateur peut voir ?"""
+    role = utilisateur["role"]
+    if role == "conformite":
+        return True                                  # la conformité contrôle tous les clients
+    if role == "client":
+        return client_id == utilisateur["id"]        # un client ne voit que lui-même
+    if role == "conseiller":
+        client = repository.get_utilisateur(client_id)
+        return (
+            client is not None
+            and client["role"] == "client"
+            and client["conseiller_id"] == utilisateur["id"]   # un client de son portefeuille
+        )
+    return False                                     # rôle inconnu : refus par défaut
+
+
+def verifier_acces(utilisateur, action, client_id=None):
+    """True si l'utilisateur a le droit de faire cette action (sur ce client, si client_id est donné)."""
+    if utilisateur["role"] not in PERMISSIONS.get(action, set()):
+        return False                                 # action inconnue ou rôle non autorisé
+    if client_id is None:
+        return True                                  # action qui ne concerne aucun client
+    return est_dans_le_perimetre(utilisateur, client_id)
