@@ -1,0 +1,41 @@
+# Crédit consommation Atlas Projet
+
+Document fictif de la banque Atlas Finance. Tous les montants sont en dirhams (MAD).
+
+## Présentation
+
+Atlas Projet est le crédit consommation de la banque Atlas Finance. Il finance des projets personnels : équipement, voyage, travaux, mariage, etc.
+
+## Taux
+
+Le taux annuel du crédit consommation Atlas Projet est de 7,5 %.
+
+## Montant du crédit
+
+Le montant d'un crédit Atlas Projet est compris entre 5 000 MAD (minimum) et 200 000 MAD (maximum).
+
+## Durée du crédit
+
+La durée d'un crédit Atlas Projet est comprise entre 6 mois et 84 mois (7 ans).
+
+## Frais de dossier
+
+Les frais de dossier du crédit Atlas Projet sont de 300 MAD.
+
+## Règle d'octroi
+
+Les mensualités ne doivent pas dépasser 40 % des revenus mensuels du client (taux d'endettement maximum de 40 %).
+
+## Simuler son crédit
+
+Pour connaître la mensualité exacte, utilisez l'outil de simulation de crédit de l'assistant.
+
+## Questions fréquentes
+
+**Quel est le taux d'Atlas Projet ?** 7,5 % par an.
+
+**Quelle est la durée maximale ?** 84 mois, soit 7 ans.
+
+**Quel montant puis-je emprunter ?** De 5 000 MAD à 200 000 MAD.
+
+**Quels sont les frais de dossier ?** 300 MAD.
