@@ -1,5 +1,7 @@
+import sqlite3
 import pytest
 from db import seed
+from db.database import get_connexion
 from securite import *
 
 def test_masquer_carte():
@@ -85,3 +87,39 @@ def test_action_inconnue_refusee(base_neuve):
 
 def test_simulation_sans_client(base_neuve):
     assert verifier_acces(connecter("client.salma"), "simuler_credit") is True
+
+# --- Journal d'audit ---
+
+def test_connexions_journalisees(base_neuve):
+    connecter("client.salma")
+    verifier_identifiants("client.salma", "faux")
+    journal = lire_journal(connecter("conformite.omar"))
+    decisions = [(ligne["action"], ligne["decision"]) for ligne in journal]
+    assert ("connexion", "autorise") in decisions
+    assert ("connexion", "refuse") in decisions
+
+
+def test_mot_de_passe_jamais_dans_le_journal(base_neuve):
+    verifier_identifiants("client.salma", "monSecret123")
+    journal = lire_journal(connecter("conformite.omar"))
+    assert all("monSecret123" not in (ligne["details"] or "") for ligne in journal)
+
+
+def test_details_masques_dans_le_journal(base_neuve):
+    journaliser(connecter("client.salma"), "bloquer_carte", "confirme", {"carte": "4000123412341234"})
+    journal = lire_journal(connecter("conformite.omar"))
+    ligne = next(l for l in journal if l["action"] == "bloquer_carte")
+    assert "4000123412341234" not in ligne["details"]
+    assert "1234" in ligne["details"]
+
+
+def test_journal_reserve_a_la_conformite(base_neuve):
+    assert lire_journal(connecter("client.salma")) is None
+
+
+def test_journal_ne_peut_pas_etre_efface(base_neuve):
+    connecter("client.salma")
+    connexion = get_connexion()
+    with pytest.raises(sqlite3.IntegrityError):
+        connexion.execute("DELETE FROM audit")
+    connexion.close()

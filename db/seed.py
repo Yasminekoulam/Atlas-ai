@@ -36,12 +36,13 @@ def hacher(mot_de_passe):
 
 def main():
     config.DB_PATH.unlink(missing_ok=True)
+        empreinte = hacher(MOT_DE_PASSE_TEST)   # bcrypt est lent : on hache une seule fois pour tous les comptes de test
     connexion = get_connexion()
     connexion.executescript(config.SCHEMA_PATH.read_text(encoding="utf-8"))
     connexion.executemany(
         "INSERT INTO utilisateurs (id, identifiant, role, nom_complet, conseiller_id, mot_de_passe_hash) "
         "VALUES (?, ?, ?, ?, ?, ?)",
-        [u + (hacher(MOT_DE_PASSE_TEST),) for u in UTILISATEURS],
+                [u + (empreinte,) for u in UTILISATEURS],
     )
     connexion.executemany(
         "INSERT INTO comptes (id, client_id, type, rib, solde_centimes) VALUES (?, ?, ?, ?, ?)", COMPTES

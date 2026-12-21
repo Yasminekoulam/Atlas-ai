@@ -1,5 +1,6 @@
 """sécurité (masquage, authentification, autorisations, audit)."""
 import re
+import json
 import bcrypt
 from db import repository
 
@@ -38,11 +39,11 @@ def masquer_texte(texte):
 def verifier_identifiants(identifiant, mot_de_passe):
     """Renvoie l'utilisateur (sans son mot de passe) si les identifiants sont bons, sinon None."""
     utilisateur = repository.get_utilisateur_par_identifiant(identifiant)
-    if utilisateur is None:
-        return None
-    if not bcrypt.checkpw(mot_de_passe.encode(), utilisateur["mot_de_passe_hash"].encode()):
+    if utilisateur is None or not bcrypt.checkpw(mot_de_passe.encode(), utilisateur["mot_de_passe_hash"].encode()):
+        journaliser(None, "connexion", "refuse", {"identifiant": identifiant})   # jamais le mot de passe
         return None
     del utilisateur["mot_de_passe_hash"]   # l'empreinte ne doit jamais sortir de cette couche
+    journaliser(utilisateur, "connexion", "autorise")
     return utilisateur
 
     # ---------------------------------------------------------------------------
@@ -82,3 +83,24 @@ def verifier_acces(utilisateur, action, client_id=None):
     if client_id is None:
         return True                                  # action qui ne concerne aucun client
     return est_dans_le_perimetre(utilisateur, client_id)
+
+# ---------------------------------------------------------------------------
+# 4. Journal d'audit 
+# ---------------------------------------------------------------------------
+
+def journaliser(utilisateur, action, decision, details=None):
+    """Écrit une ligne dans le journal d'audit. Les détails sont masqués avant d'être enregistrés.
+
+    decision : "autorise", "refuse", "confirme", "annule" ou "erreur"
+    """
+    texte = masquer_texte(json.dumps(details, ensure_ascii=False)) if details else None
+    utilisateur_id = utilisateur["id"] if utilisateur else None
+    repository.ajouter_audit(utilisateur_id, action, texte, decision)
+
+
+def lire_journal(utilisateur, limite=50):
+    """Les dernières lignes du journal, réservées à la conformité. Pour les autres : None."""
+    if not verifier_acces(utilisateur, "consulter_audit"):
+        journaliser(utilisateur, "consulter_audit", "refuse")
+        return None
+    return repository.get_audit(limite)
