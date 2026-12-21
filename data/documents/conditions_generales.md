@@ -14,9 +14,9 @@ Pour ouvrir un compte chez Atlas Finance, le client présente une pièce d'ident
 
 Le client peut clôturer son compte à tout moment en en faisant la demande auprès de son conseiller. Le solde doit être positif et les opérations en cours doivent être dénouées avant la clôture. La banque peut aussi clôturer un compte en cas de non-respect des conditions générales.
 
-## Responsabilités de la banque
+## Responsabilités du client
 
-La banque Atlas Finance protège les données et les fonds de ses clients, exécute les opérations autorisées et traite les réclamations dans les délais prévus : accusé de réception sous 2 jours, réponse sous 15 jours, et sous 5 jours pour les cas de fraude. Elle ne demande jamais à un client son code confidentiel par message ou par téléphone.
+Le client garde son code confidentiel secret et ne le communique à personne, y compris à un employé de la banque. Il consulte régulièrement ses relevés et signale sans délai toute opération qu'il ne reconnaît pas.
 
 ## Perte ou vol d'une carte : blocage
 
