@@ -1,3 +1,6 @@
 python-dotenv
 bcrypt
 pytest
+sentence-transformers
+faiss-cpu
+numpy
