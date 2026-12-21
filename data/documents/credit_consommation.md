@@ -22,20 +22,17 @@ La durée d'un crédit Atlas Projet est comprise entre 6 mois et 84 mois (7 ans)
 
 Les frais de dossier du crédit Atlas Projet sont de 300 MAD.
 
-## Règle d'octroi
+## Règle d'octroi du crédit Atlas Projet
 
-Les mensualités ne doivent pas dépasser 40 % des revenus mensuels du client (taux d'endettement maximum de 40 %).
+Pour le crédit Atlas Projet, les mensualités ne doivent pas dépasser 40 % des revenus mensuels du client (taux d'endettement maximum de 40 %).
 
 ## Simuler son crédit
 
 Pour connaître la mensualité exacte, utilisez l'outil de simulation de crédit de l'assistant.
 
-## Questions fréquentes
+## Questions fréquentes sur le crédit Atlas Projet
 
-**Quel est le taux d'Atlas Projet ?** 7,5 % par an.
-
-**Quelle est la durée maximale ?** 84 mois, soit 7 ans.
-
-**Quel montant puis-je emprunter ?** De 5 000 MAD à 200 000 MAD.
-
-**Quels sont les frais de dossier ?** 300 MAD.
+**Quel est le taux du crédit Atlas Projet ?** 7,5 % par an.
+**Quelle est la durée maximale du crédit Atlas Projet ?** 84 mois, soit 7 ans.
+**Quel montant puis-je emprunter avec Atlas Projet ?** De 5 000 MAD à 200 000 MAD.
+**Quels sont les frais de dossier du crédit Atlas Projet ?** 300 MAD.

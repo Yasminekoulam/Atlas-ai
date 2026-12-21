@@ -24,18 +24,15 @@ Les frais de dossier du crédit Atlas Auto sont de 500 MAD.
 
 ## Règle d'octroi
 
-Les mensualités ne doivent pas dépasser 40 % des revenus mensuels du client (taux d'endettement maximum de 40 %).
+Pour le crédit Atlas Auto, les mensualités ne doivent pas dépasser 40 % des revenus mensuels du client (taux d'endettement maximum de 40 %).
 
 ## Simuler son crédit
 
 Pour connaître la mensualité exacte, utilisez l'outil de simulation de crédit de l'assistant.
 
-## Questions fréquentes
+## Questions fréquentes sur le crédit Atlas Auto
 
-**Quel est le taux d'Atlas Auto ?** 5,9 % par an.
-
-**Quelle est la durée maximale ?** 84 mois, soit 7 ans.
-
-**Quel montant puis-je emprunter ?** De 20 000 MAD à 500 000 MAD.
-
-**Quels sont les frais de dossier ?** 500 MAD.
+**Quel est le taux du crédit Atlas Auto ?** 5,9 % par an.
+**Quelle est la durée maximale du crédit Atlas Auto ?** 84 mois, soit 7 ans.
+**Quel montant puis-je emprunter avec Atlas Auto ?** De 20 000 MAD à 500 000 MAD.
+**Quels sont les frais de dossier du crédit Atlas Auto ?** 500 MAD.

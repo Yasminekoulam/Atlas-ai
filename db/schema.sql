@@ -41,3 +41,14 @@ CREATE TABLE audit (
     details        TEXT,
     decision       TEXT    NOT NULL
 );
+
+-- Le journal d'audit est en ajout seul : toute modification ou suppression est refusée.
+CREATE TRIGGER audit_sans_modification BEFORE UPDATE ON audit
+BEGIN
+    SELECT RAISE(ABORT, 'Le journal d''audit ne peut pas être modifié');
+END;
+
+CREATE TRIGGER audit_sans_suppression BEFORE DELETE ON audit
+BEGIN
+    SELECT RAISE(ABORT, 'Le journal d''audit ne peut pas être supprimé');
+END;
