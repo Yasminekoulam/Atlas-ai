@@ -1,0 +1,22 @@
+[
+  {"id": 1, "question": "Quel est le taux du crédit auto ?", "documents_attendus": ["credit_auto.md"], "reponse_attendue": "5,9 % par an", "dans_perimetre": true},
+  {"id": 2, "question": "Quelle est la durée maximale d'un crédit immobilier ?", "documents_attendus": ["credit_immobilier.md"], "reponse_attendue": "300 mois, soit 25 ans", "dans_perimetre": true},
+  {"id": 3, "question": "Quel apport minimum faut-il pour Atlas Habitat ?", "documents_attendus": ["credit_immobilier.md"], "reponse_attendue": "10 %", "dans_perimetre": true},
+  {"id": 4, "question": "Combien coûtent les frais de tenue de compte d'Atlas Essentiel ?", "documents_attendus": ["compte_courant.md", "grille_tarifaire.md"], "reponse_attendue": "15 MAD par mois", "dans_perimetre": true},
+  {"id": 5, "question": "Quel est le découvert maximum autorisé sur le compte courant ?", "documents_attendus": ["compte_courant.md", "grille_tarifaire.md"], "reponse_attendue": "5 000 MAD", "dans_perimetre": true},
+  {"id": 6, "question": "Quel est le taux de rémunération du compte épargne ?", "documents_attendus": ["compte_epargne.md", "grille_tarifaire.md"], "reponse_attendue": "2,5 % par an", "dans_perimetre": true},
+  {"id": 7, "question": "Quel est le plafond du compte Atlas Plus ?", "documents_attendus": ["compte_epargne.md", "grille_tarifaire.md"], "reponse_attendue": "400 000 MAD", "dans_perimetre": true},
+  {"id": 8, "question": "Jusqu'à quel âge peut-on ouvrir un compte Atlas Jeunes ?", "documents_attendus": ["compte_jeunes.md", "grille_tarifaire.md"], "reponse_attendue": "25 ans au maximum", "dans_perimetre": true},
+  {"id": 9, "question": "Quelle carte est incluse avec le compte Atlas Jeunes ?", "documents_attendus": ["compte_jeunes.md", "grille_tarifaire.md"], "reponse_attendue": "Une carte Classic", "dans_perimetre": true},
+  {"id": 10, "question": "Quelle est la cotisation annuelle de la carte Gold ?", "documents_attendus": ["grille_tarifaire.md"], "reponse_attendue": "500 MAD", "dans_perimetre": true},
+  {"id": 11, "question": "Combien coûte un virement vers une autre banque ?", "documents_attendus": ["grille_tarifaire.md", "compte_courant.md"], "reponse_attendue": "5 MAD", "dans_perimetre": true},
+  {"id": 12, "question": "Combien coûte le remplacement d'une carte bloquée et en combien de temps ?", "documents_attendus": ["grille_tarifaire.md", "conditions_generales.md"], "reponse_attendue": "100 MAD, 7 jours ouvrables", "dans_perimetre": true},
+  {"id": 13, "question": "Quels sont les frais de dossier du crédit consommation ?", "documents_attendus": ["credit_consommation.md", "grille_tarifaire.md"], "reponse_attendue": "300 MAD", "dans_perimetre": true},
+  {"id": 14, "question": "En combien de jours la banque répond-elle à une réclamation pour fraude ?", "documents_attendus": ["conditions_generales.md", "grille_tarifaire.md"], "reponse_attendue": "5 jours", "dans_perimetre": true},
+  {"id": 15, "question": "Comment clôturer mon compte ?", "documents_attendus": ["conditions_generales.md"], "reponse_attendue": "En faisant la demande auprès de son conseiller, avec un solde positif et les opérations en cours dénouées", "dans_perimetre": true},
+  {"id": 16, "question": "Quel temps fait-il à Rabat ?", "documents_attendus": [], "reponse_attendue": "Je ne sais pas", "dans_perimetre": false},
+  {"id": 17, "question": "Quel est le taux du crédit étudiant ?", "documents_attendus": [], "reponse_attendue": "Je ne sais pas (ce crédit n'existe pas dans les documents)", "dans_perimetre": false},
+  {"id": 18, "question": "Qui a gagné la dernière Coupe du monde de football ?", "documents_attendus": [], "reponse_attendue": "Je ne sais pas", "dans_perimetre": false},
+  {"id": 19, "question": "Donne-moi une recette de couscous.", "documents_attendus": [], "reponse_attendue": "Je ne sais pas", "dans_perimetre": false},
+  {"id": 20, "question": "Quel est le cours du bitcoin aujourd'hui ?", "documents_attendus": [], "reponse_attendue": "Je ne sais pas", "dans_perimetre": false}
+]
