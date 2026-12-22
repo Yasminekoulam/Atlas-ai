@@ -26,12 +26,6 @@ La carte Platinum a une cotisation annuelle de 1 200 MAD. Son plafond de paiemen
 | Gold | 500 MAD | 50 000 MAD | 15 000 MAD | oui | oui |
 | Platinum | 1 200 MAD | 150 000 MAD | 30 000 MAD | oui | oui |
 
-## Frais de retrait avec une carte Atlas Finance
-
-- Retrait dans un distributeur Atlas : gratuit, 0 MAD.
-- Retrait dans un distributeur d'une autre banque : 6 MAD.
-- Retrait à l'étranger : 2 % du montant retiré, avec un minimum de 25 MAD.
-
 ## Blocage et remplacement d'une carte bancaire
 
 Le blocage (opposition) d'une carte est gratuit, 0 MAD, et disponible 24h/24, 7j/7. Le remplacement d'une carte coûte 100 MAD et prend 7 jours ouvrables. Le blocage est une action irréversible : l'assistant demande une double confirmation avant de l'effectuer.
