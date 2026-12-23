@@ -1,3 +1,4 @@
+<!-- Document généré par generer_documents.py à partir de tarifs.py. Ne pas modifier à la main : changer tarifs.py puis relancer le script. -->
 # Crédit auto Atlas Auto
 
 Document fictif de la banque Atlas Finance. Tous les montants sont en dirhams (MAD).
@@ -22,7 +23,7 @@ La durée d'un crédit Atlas Auto est comprise entre 12 mois et 84 mois (7 ans).
 
 Les frais de dossier du crédit Atlas Auto sont de 500 MAD.
 
-## Règle d'octroi
+## Règle d'octroi du crédit Atlas Auto
 
 Pour le crédit Atlas Auto, les mensualités ne doivent pas dépasser 40 % des revenus mensuels du client (taux d'endettement maximum de 40 %).
 

@@ -1,3 +1,4 @@
+<!-- Document généré par generer_documents.py à partir de tarifs.py. Ne pas modifier à la main : changer tarifs.py puis relancer le script. -->
 # Cartes bancaires Atlas Finance
 
 Document fictif de la banque Atlas Finance. Tous les montants sont en dirhams (MAD).
@@ -25,12 +26,6 @@ La carte Platinum a une cotisation annuelle de 1 200 MAD. Son plafond de paiemen
 | Classic | 150 MAD | 20 000 MAD | 5 000 MAD | non | non |
 | Gold | 500 MAD | 50 000 MAD | 15 000 MAD | oui | oui |
 | Platinum | 1 200 MAD | 150 000 MAD | 30 000 MAD | oui | oui |
-
-## Frais de retrait avec une carte Atlas Finance
-
-- Retrait dans un distributeur Atlas : gratuit, 0 MAD.
-- Retrait dans un distributeur d'une autre banque : 6 MAD.
-- Retrait à l'étranger : 2 % du montant retiré, avec un minimum de 25 MAD.
 
 ## Blocage et remplacement d'une carte bancaire
 
