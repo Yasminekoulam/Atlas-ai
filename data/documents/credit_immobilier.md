@@ -1,3 +1,4 @@
+<!-- Document généré par generer_documents.py à partir de tarifs.py. Ne pas modifier à la main : changer tarifs.py puis relancer le script. -->
 # Crédit immobilier Atlas Habitat
 
 Document fictif de la banque Atlas Finance. Tous les montants sont en dirhams (MAD).
