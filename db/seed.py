@@ -36,7 +36,7 @@ def hacher(mot_de_passe):
 
 def main():
     config.DB_PATH.unlink(missing_ok=True)
-        empreinte = hacher(MOT_DE_PASSE_TEST)   # bcrypt est lent : on hache une seule fois pour tous les comptes de test
+    empreinte = hacher(MOT_DE_PASSE_TEST)   # bcrypt est lent : on hache une seule fois pour tous les comptes de test
     connexion = get_connexion()
     connexion.executescript(config.SCHEMA_PATH.read_text(encoding="utf-8"))
     connexion.executemany(
