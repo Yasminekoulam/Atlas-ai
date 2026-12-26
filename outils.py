@@ -9,11 +9,13 @@ Chaque outil suit les mêmes étapes :
 
 Le paramètre `utilisateur` vient TOUJOURS de la session, jamais du LLM.
 """
+import secrets
+import time
 from decimal import ROUND_HALF_UP, Decimal
 
 import tarifs
 from db import repository
-from securite import journaliser, verifier_acces
+from securite import journaliser, verifier_acces ,  masquer_rib , masquer_carte
 
 REFUS = {"ok": False, "erreur": "Action non autorisée."}
 
@@ -95,4 +97,104 @@ def consulter_solde(utilisateur, client_id=None):
             }
             for compte in comptes
         ],
+    }
+
+# ---------------------------------------------------------------------------
+# 3. Bloquer une carte (action irréversible : double confirmation)
+# ---------------------------------------------------------------------------
+
+MOTIFS_BLOCAGE = {"perte", "vol", "fraude"}
+DELAI_CONFIRMATION_SECONDES = 120
+
+# Demandes de blocage en attente de confirmation : {action_id: {...}}
+_ACTIONS_EN_ATTENTE = {}
+
+
+def lister_cartes(utilisateur, client_id=None):
+    """Renvoie les cartes d'un client (numéros masqués), pour savoir laquelle bloquer."""
+    if client_id is None:
+        if utilisateur["role"] != "client":
+            return {"ok": False, "erreur": "Précisez le numéro du client."}
+        client_id = utilisateur["id"]
+
+    if not verifier_acces(utilisateur, "lister_cartes", client_id=client_id):
+        journaliser(utilisateur, "lister_cartes", "refuse", {"client_id": client_id})
+        return REFUS
+
+    cartes = repository.get_cartes_du_client(client_id)
+    journaliser(utilisateur, "lister_cartes", "autorise", {"client_id": client_id})
+    return {
+        "ok": True,
+        "client_id": client_id,
+        "cartes": [
+            {
+                "carte_id": carte["id"],
+                "type": carte["type"],
+                "numero": masquer_carte(carte["numero"]),
+                "statut": carte["statut"],
+            }
+            for carte in cartes
+        ],
+    }
+
+
+def demander_blocage_carte(utilisateur, carte_id, motif):
+    """Étape 1 (appelée par le LLM) : vérifie tout, mais NE BLOQUE PAS. Prépare une demande à confirmer."""
+    carte = repository.get_carte(carte_id)
+    if carte is None or not verifier_acces(utilisateur, "bloquer_carte", client_id=carte["client_id"]):
+        journaliser(utilisateur, "bloquer_carte", "refuse", {"carte_id": carte_id})
+        return REFUS
+    if motif not in MOTIFS_BLOCAGE:
+        return {"ok": False, "erreur": "Motif possible : perte, vol ou fraude."}
+    if utilisateur["role"] == "conformite" and motif != "fraude":
+        journaliser(utilisateur, "bloquer_carte", "refuse", {"carte_id": carte_id, "motif": motif})
+        return REFUS                                   # la conformité ne bloque que pour fraude
+    if carte["statut"] == "bloquee":
+        return {"ok": False, "erreur": "Cette carte est déjà bloquée."}
+
+    action_id = secrets.token_hex(8)                   # identifiant impossible à deviner
+    _ACTIONS_EN_ATTENTE[action_id] = {
+        "utilisateur_id": utilisateur["id"],
+        "carte_id": carte_id,
+        "motif": motif,
+        "expire_a": time.time() + DELAI_CONFIRMATION_SECONDES,
+    }
+    journaliser(utilisateur, "bloquer_carte", "en_attente", {"carte_id": carte_id, "motif": motif})
+    return {
+        "ok": True,
+        "confirmation_requise": True,
+        "action_id": action_id,
+        "carte": masquer_carte(carte["numero"]),
+        "type": carte["type"],
+        "motif": motif,
+        "message": "Le blocage est définitif. Confirmez dans l'interface, "
+                   "puis ressaisissez les 4 derniers chiffres de la carte.",
+    }
+
+
+def confirmer_blocage_carte(utilisateur, action_id, quatre_derniers_chiffres):
+    """Étape 2 (appelée par l'INTERFACE, jamais par le LLM) : exécute le blocage."""
+    action = _ACTIONS_EN_ATTENTE.get(action_id)
+    if action is None or action["utilisateur_id"] != utilisateur["id"]:
+        return {"ok": False, "erreur": "Aucune demande de blocage en attente."}
+    del _ACTIONS_EN_ATTENTE[action_id]                 # une demande ne sert qu'une seule fois
+
+    if time.time() > action["expire_a"]:
+        journaliser(utilisateur, "bloquer_carte", "annule", {"carte_id": action["carte_id"], "raison": "délai dépassé"})
+        return {"ok": False, "erreur": "Délai dépassé : refaites la demande."}
+
+    carte = repository.get_carte(action["carte_id"])
+    if str(quatre_derniers_chiffres).strip() != carte["numero"][-4:]:
+        journaliser(utilisateur, "bloquer_carte", "annule", {"carte_id": carte["id"], "raison": "chiffres incorrects"})
+        return {"ok": False, "erreur": "Les chiffres ne correspondent pas : blocage annulé."}
+
+    repository.bloquer_carte(carte["id"])
+    journaliser(utilisateur, "bloquer_carte", "confirme", {"carte_id": carte["id"], "motif": action["motif"]})
+    opposition = tarifs.OPPOSITION_CARTE
+    return {
+        "ok": True,
+        "carte": masquer_carte(carte["numero"]),
+        "statut": "bloquee",
+        "message": f"Carte bloquée. Une nouvelle carte coûte {opposition['frais_remplacement']} MAD "
+                   f"et arrive sous {opposition['delai_remplacement_jours_ouvrables']} jours ouvrables.",
     }
