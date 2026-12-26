@@ -1,10 +1,16 @@
 """Tests (outils métier). Lancer depuis la racine :  python -m pytest"""
 import pytest
 
-from db import seed
-from outils import consulter_solde, simuler_credit
+from db import seed , repository
+import outils 
 from securite import lire_journal, verifier_identifiants
-
+from outils import (
+    confirmer_blocage_carte,
+    consulter_solde,
+    demander_blocage_carte,
+    lister_cartes,
+    simuler_credit,
+)
 
 @pytest.fixture(autouse=True)
 def base_neuve():
@@ -72,3 +78,64 @@ def test_tentative_refusee_journalisee():
     consulter_solde(connecter("client.salma"), client_id=5)
     journal = lire_journal(connecter("conformite.omar"))
     assert any(l["action"] == "consulter_solde" and l["decision"] == "refuse" for l in journal)
+
+# --- Bloquer une carte ---
+
+def test_lister_cartes_masque_les_numeros():
+    resultat = lister_cartes(connecter("client.salma"))
+    assert len(resultat["cartes"]) == 2
+    assert resultat["cartes"][0]["numero"] == "**** **** **** 1234"
+    assert "4000123412341234" not in str(resultat)
+
+
+def test_la_demande_ne_bloque_pas_la_carte():
+    resultat = demander_blocage_carte(connecter("client.salma"), 1, "perte")
+    assert resultat["confirmation_requise"] is True
+    assert repository.get_carte(1)["statut"] == "active"        # rien n'est encore bloqué
+
+
+def test_double_confirmation_bloque_la_carte():
+    salma = connecter("client.salma")
+    demande = demander_blocage_carte(salma, 1, "perte")
+    resultat = confirmer_blocage_carte(salma, demande["action_id"], "1234")
+    assert resultat["ok"] is True
+    assert repository.get_carte(1)["statut"] == "bloquee"
+
+
+def test_mauvais_chiffres_annulent_le_blocage():
+    salma = connecter("client.salma")
+    demande = demander_blocage_carte(salma, 1, "perte")
+    assert confirmer_blocage_carte(salma, demande["action_id"], "9999")["ok"] is False
+    assert repository.get_carte(1)["statut"] == "active"
+
+
+def test_une_demande_ne_se_confirme_qu_une_fois():
+    salma = connecter("client.salma")
+    demande = demander_blocage_carte(salma, 1, "perte")
+    confirmer_blocage_carte(salma, demande["action_id"], "1234")
+    assert confirmer_blocage_carte(salma, demande["action_id"], "1234")["ok"] is False
+
+
+def test_un_autre_utilisateur_ne_peut_pas_confirmer():
+    demande = demander_blocage_carte(connecter("client.salma"), 1, "perte")
+    resultat = confirmer_blocage_carte(connecter("client.karim"), demande["action_id"], "1234")
+    assert resultat["ok"] is False
+    assert repository.get_carte(1)["statut"] == "active"
+
+
+def test_delai_depasse():
+    salma = connecter("client.salma")
+    demande = demander_blocage_carte(salma, 1, "perte")
+    outils._ACTIONS_EN_ATTENTE[demande["action_id"]]["expire_a"] = 0   # on simule 2 minutes écoulées
+    assert confirmer_blocage_carte(salma, demande["action_id"], "1234")["ok"] is False
+    assert repository.get_carte(1)["statut"] == "active"
+
+
+def test_client_ne_peut_pas_bloquer_la_carte_d_un_autre():
+    assert demander_blocage_carte(connecter("client.salma"), 3, "vol")["ok"] is False   # carte de Karim
+
+
+def test_conformite_bloque_seulement_pour_fraude():
+    omar = connecter("conformite.omar")
+    assert demander_blocage_carte(omar, 3, "perte")["ok"] is False
+    assert demander_blocage_carte(omar, 3, "fraude")["confirmation_requise"] is True
