@@ -10,6 +10,9 @@ from outils import (
     demander_blocage_carte,
     lister_cartes,
     simuler_credit,
+    suivre_reclamations,
+    ouvrir_reclamation,
+    reclamations_a_traiter,
 )
 
 @pytest.fixture(autouse=True)
@@ -139,3 +142,54 @@ def test_conformite_bloque_seulement_pour_fraude():
     omar = connecter("conformite.omar")
     assert demander_blocage_carte(omar, 3, "perte")["ok"] is False
     assert demander_blocage_carte(omar, 3, "fraude")["confirmation_requise"] is True
+
+# --- Réclamations ---
+
+def test_ouvrir_reclamation_donne_numero_et_delais():
+    resultat = ouvrir_reclamation(connecter("client.salma"), "frais", "Frais prélevés deux fois en novembre")
+    assert resultat["ok"] is True
+    assert resultat["statut"] == "ouverte"
+    assert resultat["delais"] == {"accuse_reception_jours": 2, "reponse_jours": 15}
+
+
+def test_fraude_prioritaire_et_repondue_en_5_jours():
+    resultat = ouvrir_reclamation(connecter("client.salma"), "fraude", "Paiement inconnu sur ma carte")
+    assert resultat["prioritaire"] is True
+    assert resultat["delais"]["reponse_jours"] == 5
+
+
+def test_numero_de_carte_masque_dans_la_description():
+    salma = connecter("client.salma")
+    ouvrir_reclamation(salma, "carte", "Ma carte 4000 1234 1234 1234 a été avalée")
+    description = suivre_reclamations(salma)["reclamations"][0]["description"]
+    assert "4000" not in description
+
+
+def test_categorie_inconnue_refusee():
+    assert ouvrir_reclamation(connecter("client.salma"), "meteo", "Il pleut")["ok"] is False
+
+
+def test_conseiller_ouvre_pour_son_client_seulement():
+    nadia = connecter("conseiller.nadia")
+    assert ouvrir_reclamation(nadia, "frais", "Erreur de frais", client_id=4)["ok"] is True    # Salma
+    assert ouvrir_reclamation(nadia, "frais", "Erreur de frais", client_id=5)["ok"] is False   # Karim
+
+
+def test_client_suit_ses_reclamations_mais_pas_celles_des_autres():
+    ouvrir_reclamation(connecter("client.karim"), "credit", "Mensualité incorrecte")
+    salma = connecter("client.salma")
+    ouvrir_reclamation(salma, "frais", "Frais en double")
+    assert len(suivre_reclamations(salma)["reclamations"]) == 1
+    assert suivre_reclamations(salma, client_id=5)["ok"] is False
+
+
+def test_conformite_voit_tout_avec_les_fraudes_en_premier():
+    ouvrir_reclamation(connecter("client.salma"), "frais", "Frais en double")
+    ouvrir_reclamation(connecter("client.karim"), "fraude", "Paiement inconnu")
+    liste = reclamations_a_traiter(connecter("conformite.omar"))["reclamations"]
+    assert len(liste) == 2
+    assert liste[0]["categorie"] == "fraude"
+
+
+def test_liste_a_traiter_reservee_a_la_conformite():
+    assert reclamations_a_traiter(connecter("client.salma"))["ok"] is False
