@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur
+  participant S as securite
+  participant R as repository
+  participant DB as SQLite
+  U->>S: verifier_identifiants(identifiant, mot_de_passe)
+  S->>R: get_utilisateur_par_identifiant()
+  R->>DB: SELECT utilisateurs
+  DB-->>S: utilisateur ou None
+  alt inconnu ou bcrypt.checkpw échoue
+    S->>R: ajouter_audit("connexion", "refuse")
+    R->>DB: INSERT audit
+    S-->>U: None
+  else identifiants valides
+    S->>S: retire mot_de_passe_hash
+    S->>R: ajouter_audit("connexion", "autorise")
+    R->>DB: INSERT audit
+    S-->>U: utilisateur
+  end

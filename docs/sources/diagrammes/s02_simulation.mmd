@@ -1,0 +1,22 @@
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur
+  participant O as outils
+  participant S as securite
+  participant T as tarifs
+  U->>O: simuler_credit(type, montant, durée)
+  O->>S: verifier_acces("simuler_credit")
+  alt rôle non autorisé
+    O->>S: journaliser("refuse")
+    O-->>U: Action non autorisée
+  else autorisé
+    O->>T: CREDITS.get(type)
+    T-->>O: produit
+    alt type inconnu, montant ou durée hors limites
+      O-->>U: erreur (non journalisée)
+    else paramètres valides
+      O->>O: mensualité = C·t / (1 − (1+t)^−n)
+      O->>S: journaliser("autorise")
+      O-->>U: mensualité, total, intérêts, frais
+    end
+  end

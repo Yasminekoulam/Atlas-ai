@@ -1,0 +1,25 @@
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur
+  participant O as outils
+  participant S as securite
+  participant R as repository
+  U->>O: demander_blocage_carte(carte_id, motif)
+  O->>R: get_carte(carte_id)
+  R-->>O: carte ou None
+  O->>S: verifier_acces("bloquer_carte", carte.client_id)
+  alt carte absente ou accès refusé
+    O->>S: journaliser("refuse")
+    O-->>U: Action non autorisée
+  else motif invalide
+    O-->>U: erreur
+  else conformité et motif ≠ fraude
+    O->>S: journaliser("refuse")
+    O-->>U: Action non autorisée
+  else carte déjà bloquée
+    O-->>U: erreur
+  else demande valide
+    O->>O: action_id aléatoire, en attente 120 s (mémoire)
+    O->>S: journaliser("en_attente")
+    O-->>U: confirmation requise, action_id, carte masquée
+  end

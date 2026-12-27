@@ -1,0 +1,17 @@
+sequenceDiagram
+  autonumber
+  actor C as Conformité
+  participant O as outils
+  participant S as securite
+  participant R as repository
+  C->>O: reclamations_a_traiter()
+  O->>S: verifier_acces("reclamations_a_traiter")
+  alt autre rôle
+    O->>S: journaliser("refuse")
+    O-->>C: Action non autorisée
+  else conformité
+    O->>R: get_reclamations_non_fermees()
+    R-->>O: liste, fraudes en premier
+    O->>S: journaliser("autorise")
+    O-->>C: réclamations et délais
+  end

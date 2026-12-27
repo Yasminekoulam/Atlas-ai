@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french,provide=*]{babel}
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{graphicx,array,booktabs,tabularx,longtable,needspace,enumitem,fancyhdr,titlesec}
+\usepackage[table]{xcolor}
+\definecolor{orange}{HTML}{C96A12}
+\definecolor{fonce}{HTML}{8A4608}
+\definecolor{clair}{HTML}{FFEBD2}
+\definecolor{pale}{HTML}{FFF8EF}
+\usepackage[colorlinks,linkcolor=fonce,urlcolor=fonce]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{fonce}}{\thesection}{0.8em}{}[{\color{orange}\titlerule[1pt]}]
+\titleformat{\subsection}{\large\bfseries\color{orange}}{\thesubsection}{0.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{fonce}Atlas AI}
+\fancyhead[R]{\small\color{fonce}Points d'attention}
+\fancyfoot[C]{\small\color{fonce}\thepage}
+\renewcommand{\headrule}{{\color{orange}\hrule height 0.8pt}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\arrayrulecolor{orange}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\tet}[1]{\textbf{\color{fonce}#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\begin{center}
+{\color{orange}\rule{\linewidth}{3pt}}\\[12pt]
+{\Huge\bfseries\color{fonce} Atlas AI}\\[8pt]
+{\Large État et points à corriger}\\[6pt]
+{\large 27 décembre 2026}\\[10pt]
+{\color{orange}\rule{\linewidth}{1pt}}
+\end{center}
+\section{Vérifications effectuées}
+Sur \code{main}, les 65 tests passent et les documents générés sont à jour. Sur \code{dev/amine}, la collecte des tests échoue avec une commande \code{pytest} simple ; avec \code{PYTHONPATH=.:llm}, les 71 tests passent. L'évaluation du RAG et les appels réels à l'API Gemini n'ont pas été exécutés.
+
+\section{Points à corriger}
+\begin{enumerate}
+\item \textbf{Lancement de l'assistant.} \code{llm/assistant.py} importe \code{outils}, \code{rag} et \code{securite}, situés à la racine : \code{python llm/assistant.py} échoue sur \code{import outils}. Le \code{README} du dossier \code{llm} indique aussi un chemin inexistant.
+\item \textbf{Catégories LoRA.} Le jeu de données utilise credit, frais, reclamation, compte, carte et fraude. Les réclamations acceptent fraude, frais, carte, credit et autre, alors que \code{tarifs.py} les annonce identiques.
+\item \textbf{Documents rédigés à la main.} Les fiches cartes, la FAQ, le guide fraude et les deux procédures répètent des montants de \code{tarifs.py} sans test de cohérence (seules les conditions générales en ont un). Les montants relus concordent aujourd'hui.
+\item \textbf{Données envoyées à un service externe.} Les noms, soldes et descriptions de réclamations transitent par l'API Gemini. Ce choix est à justifier dans le volet sécurité.
+\item \textbf{Simulation de crédit.} Ni l'apport minimum ni le taux d'endettement de 40\,\% définis dans \code{tarifs.py} ne sont vérifiés.
+\item \textbf{Demandes de blocage.} Elles sont gardées en mémoire et disparaissent au redémarrage.
+\end{enumerate}
+\end{document}

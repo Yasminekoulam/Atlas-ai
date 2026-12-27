@@ -1,0 +1,11 @@
+{"theme":"base",
+ "themeVariables":{"fontFamily":"Latin Modern Roman","fontSize":"16px",
+  "primaryColor":"#FFEBD2","primaryTextColor":"#2B1A0E","primaryBorderColor":"#C96A12",
+  "lineColor":"#9A4F0C","secondaryColor":"#FFF5E8","tertiaryColor":"#FFFAF3",
+  "actorBkg":"#FFE0BC","actorBorder":"#C96A12","actorLineColor":"#D9A066",
+  "signalColor":"#7A4210","sequenceNumberColor":"#FFFFFF","signalTextColor":"#2B1A0E",
+  "noteBkgColor":"#FFF1D6","noteBorderColor":"#E09A45",
+  "labelBoxBkgColor":"#FFD8A8","labelBoxBorderColor":"#C96A12","loopTextColor":"#7A3E08",
+  "activationBkgColor":"#FFD8A8","activationBorderColor":"#C96A12","classText":"#2B1A0E"},
+ "sequence":{"mirrorActors":false,"boxMargin":14,"messageMargin":36,"actorMargin":40,"width":130,"height":56,"wrap":false,"useMaxWidth":false},
+ "class":{"hideEmptyMembersBox":true}}

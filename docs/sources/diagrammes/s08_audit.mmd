@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  actor C as Conformité
+  participant S as securite
+  participant R as repository
+  C->>S: lire_journal(utilisateur, limite=50)
+  S->>S: verifier_acces("consulter_audit")
+  alt autre rôle
+    S->>R: ajouter_audit("refuse")
+    S-->>C: None
+  else conformité
+    S->>R: get_audit(limite)
+    R-->>S: dernières lignes
+    S-->>C: journal
+  end

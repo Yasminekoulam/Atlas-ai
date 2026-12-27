@@ -1,0 +1,28 @@
+sequenceDiagram
+  autonumber
+  actor U as Client ou conseiller
+  participant O as outils
+  participant S as securite
+  participant R as repository
+  U->>O: ouvrir_reclamation(catégorie, description, client_id)
+  alt conseiller sans client_id
+    O-->>U: Précisez le numéro du client
+  else client_id connu
+    O->>S: verifier_acces("ouvrir_reclamation", client_id)
+    alt accès refusé
+      O->>S: journaliser("refuse")
+      O-->>U: Action non autorisée
+    else catégorie inconnue
+      O-->>U: erreur
+    else catégorie valide
+      O->>S: masquer_texte(description)
+      alt description vide
+        O-->>U: erreur
+      else description fournie
+        O->>R: creer_reclamation()
+        R-->>O: numéro
+        O->>S: journaliser("autorise")
+        O-->>U: numéro, statut « ouverte », délais
+      end
+    end
+  end

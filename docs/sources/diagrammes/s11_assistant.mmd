@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur
+  participant A as assistant
+  participant G as rag
+  participant L as llm
+  participant M as API Gemini (Gemma)
+  participant O as outils
+  U->>A: repondre(utilisateur, question, historique)
+  A->>A: masque les numéros sensibles
+  A->>G: rechercher(question)
+  G-->>A: extraits (ignorés si score < 0,35)
+  loop 4 tours au maximum
+    A->>L: discuter(messages, schémas des outils)
+    L->>M: generateContent
+    M-->>L: texte ou appels d'outils
+    L-->>A: message
+    alt réponse textuelle
+      A->>A: masque, « Je ne sais pas » si vide ou hors documents
+      Note over A: fin de boucle
+    else appels d'outils
+      A->>O: outil autorisé, arguments filtrés
+      O-->>A: résultat
+      opt confirmation requise
+        A->>A: retire action_id, texte fixe, fin de boucle
+      end
+    end
+  end
+  A-->>U: réponse, sources, confirmation
+  Note over A,U: ErreurLLM : « assistant momentanément indisponible »

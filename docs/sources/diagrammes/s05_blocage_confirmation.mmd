@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur (interface)
+  participant O as outils
+  participant S as securite
+  participant R as repository
+  U->>O: confirmer_blocage_carte(action_id, 4 chiffres)
+  alt aucune demande pour cet utilisateur
+    O-->>U: erreur
+  else demande trouvée
+    O->>O: supprime la demande (usage unique)
+    alt délai de 120 s dépassé
+      O->>S: journaliser("annule")
+      O-->>U: Délai dépassé
+    else dans les délais
+      O->>R: get_carte()
+      R-->>O: carte
+      alt chiffres incorrects
+        O->>S: journaliser("annule")
+        O-->>U: blocage annulé
+      else chiffres corrects
+        O->>R: bloquer_carte()
+        O->>S: journaliser("confirme")
+        O-->>U: carte bloquée, frais et délai de remplacement
+      end
+    end
+  end
