@@ -82,3 +82,24 @@ def test_ajouter_un_credit_cree_un_nouveau_document(monkeypatch):
     assert "credit_etudiant.md" in docs
     assert "# Crédit etudiant Atlas Campus" in docs["credit_etudiant.md"]
     assert "Atlas Campus (etudiant)" in docs["grille_tarifaire.md"]
+
+
+def test_modifier_un_frais_met_a_jour_operations_courantes(monkeypatch):
+    monkeypatch.setitem(T.FRAIS, "virement_autre_banque", 7)
+    docs = G.generer()
+    assert "coûte 7 MAD" in docs["operations_courantes.md"]
+    assert "| Virement vers une autre banque | 7 MAD |" in docs["grille_tarifaire.md"]
+    assert "5 MAD" not in docs["operations_courantes.md"].split("## Retraits")[0]
+
+
+def test_documents_ecrits_a_la_main_sans_chiffre():
+    """banque_en_ligne.md et glossaire_bancaire.md ne doivent contenir aucun chiffre :
+    sinon ils risqueraient de contredire tarifs.py sans que personne ne s'en aperçoive."""
+    for nom in ("banque_en_ligne.md", "glossaire_bancaire.md"):
+        chiffres = [c for c in lire(nom) if c.isdigit()]
+        assert not chiffres, f"{nom} contient des chiffres : mettre les valeurs dans tarifs.py"
+
+
+def test_au_moins_quinze_documents():
+    """Le sujet demande au moins 15 documents fictifs."""
+    assert len(list(DOCUMENTS.glob("*.md"))) >= 15

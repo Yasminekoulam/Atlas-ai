@@ -7,14 +7,17 @@ qui les contiennent sont produits par ce script. Plus personne ne les modifie à
 la main : on change tarifs.py, on relance ce script, et tous les documents
 concernés sont cohérents.
 
-Documents générés (8) :
+Documents générés (10) :
     compte_courant.md, compte_epargne.md, compte_jeunes.md,
     credit_<type>.md (un par crédit de tarifs.CREDITS),
-    cartes_bancaires.md, grille_tarifaire.md
+    cartes_bancaires.md, grille_tarifaire.md,
+    operations_courantes.md, ouverture_cloture_compte.md
 
-Documents rédigés à la main (non générés) :
+Documents rédigés à la main (non générés, 3) :
     conditions_generales.md (texte juridique). Un test vérifie que les chiffres
     qu'il cite (délais, frais de remplacement) restent ceux de tarifs.py.
+    banque_en_ligne.md et glossaire_bancaire.md : aucun chiffre, donc rien à
+    synchroniser avec tarifs.py.
 
 Utilisation :
     python generer_documents.py             écrit les fichiers dans data/documents/
@@ -506,6 +509,103 @@ def doc_grille():
 
 
 # --------------------------------------------------------------------------
+# Opérations courantes (virements, retraits, relevés)
+# --------------------------------------------------------------------------
+def doc_operations_courantes():
+    f = T.FRAIS
+    lignes_plafonds = "\n".join(
+        f"- Carte {n} : {mad(c['plafond_retrait_hebdomadaire'])} par semaine."
+        for n, c in T.CARTES.items()
+    )
+    return f"""# Virements, retraits et opérations courantes
+
+{MENTION}
+
+## Virements : frais selon la destination
+
+Les frais d'un virement dépendent de sa destination. Un virement interne, vers un autre compte Atlas Finance, est {gratuit_ou_prix(f['virement_interne'])}. Un virement vers une autre banque coûte {mad(f['virement_autre_banque'])}. Un virement international coûte {mad(f['virement_international'])}.
+
+## Combien coûte un virement vers une autre banque ?
+
+Un virement vers une autre banque coûte {mad(f['virement_autre_banque'])}. Les virements entre comptes Atlas Finance restent gratuits. Les frais sont débités du compte qui émet le virement.
+
+## Retraits : frais selon le distributeur
+
+Un retrait dans un distributeur Atlas Finance est {gratuit_ou_prix(f['retrait_dab_atlas'])}. Un retrait dans un distributeur d'une autre banque coûte {mad(f['retrait_dab_autre_banque'])}. Un retrait à l'étranger coûte {pct(f['retrait_etranger_pourcent'])} du montant retiré, avec un minimum de {mad(f['retrait_etranger_minimum'])}.
+
+## Plafonds de retrait
+
+Le montant qu'un client peut retirer chaque semaine dépend de sa carte bancaire :
+
+{lignes_plafonds}
+
+Les retraits à l'étranger demandent une carte qui permet le paiement international, voir le document « Cartes bancaires Atlas Finance ».
+
+## Relevés de compte
+
+Le relevé papier mensuel coûte {mad(f['releve_papier_mensuel'])}. Le client doit consulter régulièrement ses relevés et signaler sans délai toute opération qu'il ne reconnaît pas.
+
+## Incident de paiement
+
+Un incident de paiement (par exemple un paiement refusé faute de provision) coûte {mad(f['incident_de_paiement'])}. Le découvert autorisé du compte courant permet d'éviter ce type d'incident, voir le document « Compte courant ».
+
+## Questions fréquentes sur les opérations courantes
+
+**Combien coûte un virement vers une autre banque ?** {mad(f['virement_autre_banque'])}.
+
+**Un virement entre deux comptes Atlas Finance est-il payant ?** Non, il est {gratuit_ou_prix(f['virement_interne'])}.
+
+**Combien coûte un virement international ?** {mad(f['virement_international'])}.
+
+**Combien coûte un retrait dans un distributeur d'une autre banque ?** {mad(f['retrait_dab_autre_banque'])}.
+
+**Combien coûte un retrait à l'étranger ?** {pct(f['retrait_etranger_pourcent'])} du montant retiré, minimum {mad(f['retrait_etranger_minimum'])}.
+
+**Combien coûte un relevé papier ?** {mad(f['releve_papier_mensuel'])} par mois.
+"""
+
+
+# --------------------------------------------------------------------------
+# Ouverture et clôture d'un compte
+# --------------------------------------------------------------------------
+def doc_ouverture_cloture():
+    cpt = T.COMPTES
+    courant, epargne, jeunes = cpt["courant"], cpt["epargne"], cpt["jeunes"]
+    return f"""# Ouvrir ou clôturer un compte
+
+{MENTION}
+
+## Ouvrir un compte : les documents à fournir
+
+Pour ouvrir un compte chez Atlas Finance, le client présente une pièce d'identité valide et un justificatif de domicile. La banque peut refuser l'ouverture si le dossier est incomplet.
+
+## Conditions propres à chaque compte
+
+- Compte courant {courant['nom']} : aucune condition d'âge ni de dépôt particulière.
+- Compte épargne {epargne['nom']} : dépôt minimum de {mad(epargne['depot_minimum'])} à l'ouverture.
+- Compte {jeunes['nom']} : réservé aux clients de {jeunes['age_maximum']} ans au maximum.
+
+## Comment clôturer son compte ?
+
+Le client peut clôturer son compte à tout moment en en faisant la demande auprès de son conseiller. Avant la clôture, le solde doit être positif et les opérations en cours doivent être dénouées (paiements différés, virements programmés). Si le client possède une carte bancaire, elle est désactivée avec le compte.
+
+## Clôture à l'initiative de la banque
+
+La banque peut aussi clôturer un compte en cas de non-respect des conditions générales.
+
+## Questions fréquentes
+
+**Comment clôturer mon compte ?** En en faisant la demande auprès de son conseiller, à condition que le solde soit positif et que les opérations en cours soient dénouées.
+
+**Quels documents faut-il pour ouvrir un compte ?** Une pièce d'identité valide et un justificatif de domicile.
+
+**Peut-on clôturer son compte à tout moment ?** Oui, à tout moment, sous les conditions ci-dessus.
+
+**La clôture est-elle payante ?** Aucun frais de clôture n'est prévu dans la grille tarifaire.
+"""
+
+
+# --------------------------------------------------------------------------
 # Ensemble des documents générés
 # --------------------------------------------------------------------------
 def generer():
@@ -516,6 +616,8 @@ def generer():
         "compte_jeunes.md": doc_compte_jeunes(),
         "cartes_bancaires.md": doc_cartes(),
         "grille_tarifaire.md": doc_grille(),
+        "operations_courantes.md": doc_operations_courantes(),
+        "ouverture_cloture_compte.md": doc_ouverture_cloture(),
     }
     for cle in T.CREDITS:
         documents[f"credit_{cle}.md"] = doc_credit(cle)
