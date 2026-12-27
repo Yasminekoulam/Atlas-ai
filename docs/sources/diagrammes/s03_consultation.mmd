@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  actor U as Utilisateur
+  participant O as outils
+  participant S as securite
+  participant R as repository
+  Note over U,R: consulter_solde, lister_cartes, suivre_reclamations
+  U->>O: procédure(client_id facultatif)
+  alt client_id absent et rôle ≠ client
+    O-->>U: Précisez le numéro du client
+  else client_id connu
+    O->>S: verifier_acces(action, client_id)
+    opt rôle = conseiller
+      S->>R: get_utilisateur(client_id)
+      R-->>S: client (contrôle du portefeuille)
+    end
+    alt hors périmètre
+      O->>S: journaliser("refuse")
+      O-->>U: Action non autorisée
+    else autorisé
+      O->>R: get_comptes / cartes / reclamations_du_client()
+      R-->>O: lignes
+      O->>S: journaliser("autorise")
+      O-->>U: résultat (RIB et numéros de carte masqués)
+    end
+  end

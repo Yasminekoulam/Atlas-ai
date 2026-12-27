@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french,provide=*]{babel}
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{graphicx,array,booktabs,tabularx,longtable,needspace,enumitem,fancyhdr,titlesec}
+\usepackage[table]{xcolor}
+\definecolor{orange}{HTML}{C96A12}
+\definecolor{fonce}{HTML}{8A4608}
+\definecolor{clair}{HTML}{FFEBD2}
+\definecolor{pale}{HTML}{FFF8EF}
+\usepackage[colorlinks,linkcolor=fonce,urlcolor=fonce]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{fonce}}{\thesection}{0.8em}{}[{\color{orange}\titlerule[1pt]}]
+\titleformat{\subsection}{\large\bfseries\color{orange}}{\thesubsection}{0.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{fonce}Atlas AI}
+\fancyhead[R]{\small\color{fonce}Rapport de projet}
+\fancyfoot[C]{\small\color{fonce}\thepage}
+\renewcommand{\headrule}{{\color{orange}\hrule height 0.8pt}}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\arrayrulecolor{orange}
+\renewcommand{\arraystretch}{1.1}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\tet}[1]{\textbf{\color{fonce}#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+{\color{orange}\rule{\linewidth}{3pt}}\\[14pt]
+{\Huge\bfseries\color{fonce} Atlas AI}\\[8pt]
+{\Large Assistant de la banque fictive Atlas Finance}\\[6pt]
+{\large Enterprise AI Challenge 2026/2027 -- état du projet au 27 décembre 2026}\\[10pt]
+Yasmine Koulam \quad$\cdot$\quad Wissal Hattach \quad$\cdot$\quad Amine Sidki\\[12pt]
+{\color{orange}\rule{\linewidth}{1pt}}
+\end{center}
+\setcounter{tocdepth}{1}\tableofcontents
+
+
+\section{Présentation}
+Atlas AI est un assistant bancaire en Python. Il répond à partir d'un corpus de documents (recherche augmentée, ou RAG) et exécute des opérations métier sur une base SQLite : simulation de crédit, consultation, blocage de carte et réclamations. Toutes les données sont fictives.
+
+Le dépôt contient deux états :
+\begin{itemize}
+\item \code{main} : base de données, sécurité, outils métier, RAG, génération des documents et évaluation ;
+\item \code{dev/amine} : la même base, plus la couche LLM (\code{llm/llm.py} et \code{llm/assistant.py}), qui utilise Gemma via l'API Gemini.
+\end{itemize}
+L'interface Streamlit et le classifieur LoRA ne sont pas encore dans le dépôt ; seul le jeu de données \code{data/dataset_lora.csv} existe.
+
+\clearpage
+\section{Procédures exécutables}
+Le contrôle d'accès et la journalisation sont transverses : ils apparaissent à l'intérieur des procédures.
+
+\rowcolors{2}{pale}{white}
+\begin{longtable}{>{\leavevmode\bfseries\color{fonce}}p{0.8cm}p{6.2cm}p{3.7cm}p{3.5cm}}
+\toprule\rowcolor{clair}
+\tet{N°} & \tet{Procédure} & \tet{Acteur} & \tet{Écriture}\\
+\midrule\endhead
+P1 & Authentification & Tout utilisateur & audit\\
+P2 & Simuler un crédit & Tous les rôles & audit\\
+P3 & Consulter un solde & Tous, selon périmètre & audit\\
+P4 & Lister les cartes & Tous, selon périmètre & audit\\
+P5 & Suivre les réclamations & Tous, selon périmètre & audit\\
+P6 & Demander le blocage d'une carte & Tous, selon périmètre\textsuperscript{*} & audit, mémoire\\
+P7 & Confirmer le blocage & Auteur de la demande & cartes, audit\\
+P8 & Ouvrir une réclamation & Client, conseiller & réclamations, audit\\
+P9 & Lister les réclamations à traiter & Conformité & audit\\
+P10 & Consulter le journal d'audit & Conformité & audit (si refus)\\
+P11 & Mettre à jour l'index & Administrateur & \code{data/index}\\
+P12 & Rechercher dans les documents & Code appelant & index si périmé\\
+P13 & Interroger l'assistant (\code{dev/amine}) & Utilisateur connecté & selon les outils\\
+P14 & Initialiser la base & Développeur & toute la base\\
+P15 & Générer ou vérifier les documents & Développeur & \code{data/documents}\\
+P16 & Évaluer le RAG & Développeur & index si périmé\\
+\bottomrule
+\end{longtable}
+{\small\textsuperscript{*} La conformité ne peut bloquer une carte que pour fraude.}
+
+Périmètre : un client ne voit que lui-même, un conseiller ne voit que les clients de son portefeuille, la conformité voit tout.
+
+\section{Flux de données}
+\rowcolors{2}{pale}{white}
+\begin{longtable}{>{\leavevmode\bfseries\color{fonce}}p{0.8cm}p{5.4cm}p{8.8cm}}
+\toprule\rowcolor{clair}
+\tet{N°} & \tet{Trajet} & \tet{Données}\\
+\midrule\endhead
+F1 & Utilisateur $\to$ \code{securite} $\to$ base & Identifiants ; l'empreinte bcrypt ne sort pas de la couche sécurité.\\
+F2 & \code{tarifs} $\to$ \code{outils} $\to$ utilisateur & Paramètres et résultat d'une simulation.\\
+F3 & Base $\to$ \code{repository} $\to$ \code{outils} $\to$ utilisateur & Comptes, cartes et réclamations ; RIB et numéros de carte masqués.\\
+F4 & \code{outils}, \code{securite} $\to$ base & Statut de carte, nouvelles réclamations, lignes d'audit.\\
+F5 & \code{tarifs} $\to$ \code{generer_documents} $\to$ documents & Montants, taux et plafonds (8 documents générés).\\
+F6 & Documents $\to$ \code{rag} $\to$ \code{data/index} & Sections, empreintes, vecteurs, index FAISS.\\
+F7 & Question $\to$ \code{rag} $\to$ appelant & Les 4 extraits les plus proches et leur score.\\
+F8 & \code{assistant} $\leftrightarrow$ API Gemini (externe) & Question et historique masqués, nom, rôle, identifiant, extraits, résultats d'outils.\\
+F9 & \code{questions.json} $\to$ \code{eval_rag} & 20 questions ; P@k, MRR et refus en sortie.\\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\section{Diagramme de classes de la couche données}
+Il représente les cinq tables SQLite définies dans \code{db/schema.sql} et leurs relations.
+\begin{center}\includegraphics[width=0.85\linewidth,height=0.7\textheight,keepaspectratio]{diagrammes/classes.pdf}\end{center}
+
+\clearpage
+\section{Diagrammes de séquence}
+Seuls les cas d'utilisation sont représentés. Les procédures internes ou de développement (P11, P12, P14 à P16) figurent au tableau de la section~2.
+
+\needspace{359pt}
+\subsection{P1 -- Authentification}
+\begin{center}\includegraphics[width=432pt]{diagrammes/s01_authentification.pdf}\end{center}
+\needspace{396pt}
+\subsection{P2 -- Simuler un crédit}
+\begin{center}\includegraphics[width=381pt]{diagrammes/s02_simulation.pdf}\end{center}
+\needspace{476pt}
+\subsection{P3, P4, P5 -- Consultations d'un dossier client}
+
+Ces trois procédures suivent exactement le même enchaînement.\par\smallskip
+\begin{center}\includegraphics[width=431pt]{diagrammes/s03_consultation.pdf}\end{center}
+\needspace{491pt}
+\subsection{P6 -- Demander le blocage d'une carte}
+
+Première étape : rien n'est encore bloqué.\par\smallskip
+\begin{center}\includegraphics[width=443pt]{diagrammes/s04_blocage_demande.pdf}\end{center}
+\needspace{506pt}
+\subsection{P7 -- Confirmer le blocage}
+
+Seconde étape, réservée à l'interface : le modèle n'y a pas accès.\par\smallskip
+\begin{center}\includegraphics[width=390pt]{diagrammes/s05_blocage_confirmation.pdf}\end{center}
+\needspace{481pt}
+\subsection{P8 -- Ouvrir une réclamation}
+\begin{center}\includegraphics[width=460pt]{diagrammes/s06_reclamation.pdf}\end{center}
+\needspace{292pt}
+\subsection{P9 -- Réclamations à traiter}
+\begin{center}\includegraphics[width=369pt]{diagrammes/s07_a_traiter.pdf}\end{center}
+\needspace{285pt}
+\subsection{P10 -- Consulter le journal d'audit}
+\begin{center}\includegraphics[width=286pt]{diagrammes/s08_audit.pdf}\end{center}
+\needspace{467pt}
+\subsection{P13 -- Interroger l'assistant}
+\begin{center}\includegraphics[width=470pt]{diagrammes/s11_assistant.pdf}\end{center}
+
+\clearpage
+\section{Données et sécurité}
+\subsection{Données}
+La base contient cinq tables : utilisateurs, comptes, cartes, réclamations et audit. Les soldes sont stockés en centimes. Le corpus compte 16 documents : 8 sont produits à partir de \code{tarifs.py} et 8 sont rédigés à la main. Le jeu de données LoRA contient 270 phrases, soit 45 pour chacune de ses 6 étiquettes.
+
+\subsection{Mesures en place}
+\begin{itemize}
+\item Mots de passe hachés avec bcrypt ; droits vérifiés par rôle et par périmètre.
+\item Numéros de carte et RIB masqués dans les réponses et le journal d'audit.
+\item Journal d'audit en ajout seul, protégé par des déclencheurs SQLite.
+\item Blocage en deux étapes : confirmation par les 4 derniers chiffres, demande à usage unique valable 120 secondes.
+\item Côté assistant : liste fermée d'outils, utilisateur issu de la session, \code{action_id} jamais transmis au modèle.
+\end{itemize}
+
+\end{document}
