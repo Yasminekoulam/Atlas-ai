@@ -76,6 +76,9 @@ def get_reclamations_du_client(client_id):
     return _lire("SELECT * FROM reclamations WHERE client_id = ? ORDER BY id DESC", (client_id,))
 
 
+def get_reclamations_non_fermees():
+    """Toutes les réclamations encore à traiter, les fraudes en premier."""
+    return _lire("SELECT * FROM reclamations WHERE statut != 'fermee' ORDER BY categorie = 'fraude' DESC, id")
 # --- Journal d'audit ---
 
 def ajouter_audit(utilisateur_id, action, details, decision):

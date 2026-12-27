@@ -56,6 +56,9 @@ PERMISSIONS = {
     "bloquer_carte":      {"client", "conseiller", "conformite"},
     "ouvrir_reclamation": {"client", "conseiller"},
     "consulter_audit":    {"conformite"},
+    "lister_cartes":      {"client", "conseiller", "conformite"},
+    "suivre_reclamations": {"client", "conseiller", "conformite"},
+    "reclamations_a_traiter": {"conformite"},
 }
 
 
