@@ -31,7 +31,7 @@ Le relevé papier mensuel coûte 10 MAD. Le client doit consulter régulièremen
 
 ## Incident de paiement
 
-Un incident de paiement (par exemple un paiement refusé faute de provision) coûte 200 MAD.  
+Un incident de paiement (par exemple un paiement refusé faute de provision) coûte 200 MAD. Le découvert autorisé du compte courant permet d'éviter ce type d'incident, voir le document « Compte courant ».
 
 ## Questions fréquentes sur les opérations courantes
 

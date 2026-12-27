@@ -7,12 +7,11 @@ qui les contiennent sont produits par ce script. Plus personne ne les modifie à
 la main : on change tarifs.py, on relance ce script, et tous les documents
 concernés sont cohérents.
 
-Documents générés (12) :
+Documents générés (10) :
     compte_courant.md, compte_epargne.md, compte_jeunes.md,
     credit_<type>.md (un par crédit de tarifs.CREDITS),
     cartes_bancaires.md, grille_tarifaire.md,
-    operations_courantes.md, procedure_reclamation.md, protection_fraude.md,
-    ouverture_cloture_compte.md
+    operations_courantes.md, ouverture_cloture_compte.md
 
 Documents rédigés à la main (non générés, 3) :
     conditions_generales.md (texte juridique). Un test vérifie que les chiffres
@@ -548,7 +547,7 @@ Le relevé papier mensuel coûte {mad(f['releve_papier_mensuel'])}. Le client do
 
 ## Incident de paiement
 
-Un incident de paiement (par exemple un paiement refusé faute de provision) coûte {mad(f['incident_de_paiement'])}.  
+Un incident de paiement (par exemple un paiement refusé faute de provision) coûte {mad(f['incident_de_paiement'])}. Le découvert autorisé du compte courant permet d'éviter ce type d'incident, voir le document « Compte courant ».
 
 ## Questions fréquentes sur les opérations courantes
 
@@ -563,110 +562,6 @@ Un incident de paiement (par exemple un paiement refusé faute de provision) co�
 **Combien coûte un retrait à l'étranger ?** {pct(f['retrait_etranger_pourcent'])} du montant retiré, minimum {mad(f['retrait_etranger_minimum'])}.
 
 **Combien coûte un relevé papier ?** {mad(f['releve_papier_mensuel'])} par mois.
-"""
-
-
-# --------------------------------------------------------------------------
-# Procédure de réclamation
-# --------------------------------------------------------------------------
-LIBELLES_CATEGORIES = {
-    "fraude": "fraude (opération non reconnue, usage frauduleux d'une carte)",
-    "frais": "frais (frais prélevés que le client conteste)",
-    "carte": "carte bancaire (carte bloquée, avalée ou non reçue)",
-    "credit": "crédit (offre, mensualités, remboursement)",
-    "autre": "autre sujet",
-}
-
-
-def doc_reclamation():
-    r = T.RECLAMATIONS
-    categories = "\n".join(
-        f"- {LIBELLES_CATEGORIES.get(c, c)}." for c in r["categories"]
-    )
-    return f"""# Procédure de réclamation
-
-{MENTION}
-
-## Quand déposer une réclamation ?
-
-Un client peut déposer une réclamation s'il n'est pas satisfait d'un produit ou d'un service de la banque Atlas Finance, ou s'il constate une erreur ou une opération qu'il ne reconnaît pas. Une réclamation est gratuite.
-
-## Les catégories de réclamation
-
-Chaque réclamation est classée dans l'une des catégories suivantes :
-
-{categories}
-
-## Comment déposer une réclamation ?
-
-Le client décrit son problème à l'assistant Atlas AI ou à son conseiller, en précisant la catégorie, la date des faits, l'opération concernée et ce qu'il demande. Plus la description est précise, plus le traitement est rapide. La banque enregistre la réclamation et la transmet au service concerné.
-
-## Délais de traitement d'une réclamation
-
-La banque envoie un accusé de réception sous {r['delai_accuse_reception_jours']} jours. Elle répond sous {r['delai_reponse_jours']} jours. Les cas de fraude sont traités en priorité, avec une réponse sous {r['delai_reponse_fraude_jours']} jours.
-
-## Réclamation pour fraude
-
-Pour une fraude, la rapidité compte : le client commence par bloquer sa carte (le blocage est gratuit, voir le document « Protection contre la fraude »), puis dépose sa réclamation dans la catégorie fraude. La banque y répond sous {r['delai_reponse_fraude_jours']} jours.
-
-## Si la réponse ne convient pas
-
-Si la réponse ne satisfait pas le client, il peut demander un nouvel examen de son dossier auprès de son conseiller en indiquant les éléments qui n'ont pas été pris en compte.
-
-## Questions fréquentes sur les réclamations
-
-**En combien de jours la banque répond-elle à une réclamation ?** Sous {r['delai_reponse_jours']} jours.
-
-**En combien de jours la banque répond-elle à une réclamation pour fraude ?** Sous {r['delai_reponse_fraude_jours']} jours.
-
-**Sous quel délai reçoit-on un accusé de réception ?** Sous {r['delai_accuse_reception_jours']} jours.
-
-**Une réclamation est-elle payante ?** Non, elle est gratuite.
-"""
-
-
-# --------------------------------------------------------------------------
-# Protection contre la fraude
-# --------------------------------------------------------------------------
-def doc_fraude():
-    o = T.OPPOSITION_CARTE
-    r = T.RECLAMATIONS
-    blocage = "gratuit" if o["frais_blocage"] == 0 else f"facturé {mad(o['frais_blocage'])}"
-    return f"""# Protection contre la fraude
-
-{MENTION}
-
-## Les règles de prudence
-
-Le client garde son code confidentiel secret et ne le communique à personne, y compris à un employé de la banque. La banque Atlas Finance ne demande jamais à un client son code confidentiel, par message ou par téléphone. Un message qui demande ce code est une tentative de fraude.
-
-## Comment reconnaître une fraude ?
-
-Plusieurs signes doivent alerter : une opération sur un relevé que le client ne reconnaît pas, un message ou un appel qui demande un code confidentiel, une carte utilisée alors qu'elle est entre les mains de son propriétaire, ou une carte perdue ou volée.
-
-## Que faire en cas de fraude ou de vol de carte ?
-
-1. Bloquer immédiatement la carte. Le blocage (opposition) est {blocage}, disponible {o['disponible']}.
-2. Déposer une réclamation dans la catégorie fraude. La banque répond sous {r['delai_reponse_fraude_jours']} jours : les cas de fraude sont traités en priorité.
-3. Demander le remplacement de la carte : il coûte {mad(o['frais_remplacement'])} et prend {o['delai_remplacement_jours_ouvrables']} jours ouvrables.
-
-## Le blocage d'une carte est irréversible
-
-Une carte bloquée ne peut plus être débloquée : seul un remplacement permet de payer de nouveau. C'est pourquoi l'assistant demande une double confirmation avant d'effectuer le blocage.
-
-## Les mesures de protection de la banque
-
-Atlas Finance masque les numéros de carte et les RIB dans les réponses de l'assistant et dans les journaux. Chaque client ne peut consulter que ses propres comptes et ses propres opérations. Les actions sensibles, comme le blocage d'une carte, demandent une confirmation explicite du client.
-
-## Questions fréquentes sur la fraude
-
-**Que faire si ma carte est volée ?** La bloquer immédiatement : c'est {blocage} et possible {o['disponible']}.
-
-**La banque peut-elle me demander mon code confidentiel ?** Non, jamais, ni par message ni par téléphone.
-
-**En combien de jours une fraude est-elle traitée ?** La banque répond sous {r['delai_reponse_fraude_jours']} jours.
-
-**Combien coûte le remplacement d'une carte bloquée ?** {mad(o['frais_remplacement'])}, en {o['delai_remplacement_jours_ouvrables']} jours ouvrables.
 """
 
 
@@ -722,8 +617,6 @@ def generer():
         "cartes_bancaires.md": doc_cartes(),
         "grille_tarifaire.md": doc_grille(),
         "operations_courantes.md": doc_operations_courantes(),
-        "procedure_reclamation.md": doc_reclamation(),
-        "protection_fraude.md": doc_fraude(),
         "ouverture_cloture_compte.md": doc_ouverture_cloture(),
     }
     for cle in T.CREDITS:

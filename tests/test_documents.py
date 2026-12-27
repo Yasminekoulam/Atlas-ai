@@ -92,14 +92,6 @@ def test_modifier_un_frais_met_a_jour_operations_courantes(monkeypatch):
     assert "5 MAD" not in docs["operations_courantes.md"].split("## Retraits")[0]
 
 
-def test_modifier_un_delai_met_a_jour_reclamation_et_fraude(monkeypatch):
-    monkeypatch.setitem(T.RECLAMATIONS, "delai_reponse_fraude_jours", 3)
-    docs = G.generer()
-    assert "sous 3 jours" in docs["procedure_reclamation.md"]
-    assert "sous 3 jours" in docs["protection_fraude.md"]
-    assert "sous 5 jours" not in docs["protection_fraude.md"]
-
-
 def test_documents_ecrits_a_la_main_sans_chiffre():
     """banque_en_ligne.md et glossaire_bancaire.md ne doivent contenir aucun chiffre :
     sinon ils risqueraient de contredire tarifs.py sans que personne ne s'en aperçoive."""

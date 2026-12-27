@@ -13,7 +13,7 @@ Atlas AI est l'assistant conversationnel de la banque. Le client lui pose ses qu
 ## Ce que l'assistant peut faire
 
 - Expliquer les produits et les tarifs : comptes, cartes bancaires, crédits.
-- Consulter les comptes et les dernières opérations du client connecté.
+- Consulter le solde des comptes du client connecté.
 - Simuler un crédit : mensualité et coût total à partir du montant, de la durée et du type de crédit.
 - Bloquer une carte perdue ou volée, après une double confirmation.
 - Enregistrer une réclamation et indiquer le délai de réponse.
@@ -28,7 +28,7 @@ Chaque client voit uniquement ses propres comptes et ses propres opérations. Le
 
 ## Questions fréquentes
 
-**Que peut faire l'assistant Atlas AI ?** Il explique les produits et les tarifs, consulte les comptes du client connecté, simule un crédit, bloque une carte et enregistre une réclamation.
+**Que peut faire l'assistant Atlas AI ?** Il explique les produits et les tarifs, consulte le solde des comptes du client connecté, simule un crédit, bloque une carte et enregistre une réclamation.
 
 **L'assistant peut-il voir les comptes d'une autre personne ?** Non. Chaque client accède uniquement à ses propres comptes.
 
