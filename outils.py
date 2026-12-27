@@ -15,7 +15,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 import tarifs
 from db import repository
-from securite import journaliser, verifier_acces ,  masquer_rib , masquer_carte,masquer_texte
+from securite import journaliser, verifier_acces , masquer_rib , masquer_carte,masquer_texte
 
 REFUS = {"ok": False, "erreur": "Action non autorisée."}
 
