@@ -1,0 +1,484 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- polices et langue
+\usepackage{fontspec}
+\usepackage[french,provide=*]{babel}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{Inter}
+\setmonofont{DejaVu Sans Mono}[Scale=0.84]
+
+% ---------------------------------------------------------------- mise en page
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{array,booktabs,tabularx,enumitem,fancyhdr,titlesec,needspace,amsmath}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,shapes.symbols,calc}
+\usepackage[most]{tcolorbox}
+
+\definecolor{orange}{HTML}{C96A12}
+\definecolor{fonce}{HTML}{8A4608}
+\definecolor{clair}{HTML}{FFEBD2}
+\definecolor{pale}{HTML}{FFF8EF}
+\definecolor{gris}{HTML}{6B6B6B}
+\definecolor{trait}{HTML}{8C8C8C}
+% une couleur par membre de l'équipe (schéma d'architecture)
+\definecolor{cYasmine}{HTML}{DCE8F7}\definecolor{bYasmine}{HTML}{3D6FB0}
+\definecolor{cWissal}{HTML}{DFF1E3}\definecolor{bWissal}{HTML}{3C8A52}
+\definecolor{cAmine}{HTML}{FFE9D1}\definecolor{bAmine}{HTML}{C96A12}
+\definecolor{cExterne}{HTML}{EEEEEE}\definecolor{bExterne}{HTML}{8C8C8C}
+
+\usepackage[colorlinks,linkcolor=fonce,urlcolor=fonce]{hyperref}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{fonce}}{\thesection}{0.7em}{}[{\color{orange}\titlerule[1pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{orange}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{fonce}Atlas AI}
+\fancyhead[R]{\sffamily\small\color{fonce}Rapport de projet}
+\fancyfoot[C]{\sffamily\small\color{fonce}\thepage}
+\renewcommand{\headrule}{{\color{orange}\hrule height 0.8pt}}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\arrayrulecolor{orange}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\emergencystretch=2.5em
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\tet}[1]{\textsf{\bfseries\color{fonce}#1}}
+
+% encadré « à retenir »
+\newtcolorbox{retenir}{enhanced,colback=pale,colframe=orange,boxrule=0.6pt,arc=2mm,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fontupper=\small}
+
+% chiffre clé de la page de titre
+\newcommand{\chiffre}[2]{%
+  \begin{tcolorbox}[enhanced,colback=pale,colframe=clair,boxrule=0.6pt,arc=2mm,
+    width=\linewidth,halign=center,valign=center,height=2.1cm,left=2pt,right=2pt]
+  {\sffamily\bfseries\LARGE\color{fonce}#1}\\[2pt]{\sffamily\footnotesize\color{gris}#2}
+  \end{tcolorbox}}
+
+\begin{document}
+
+% ================================================================ page de titre
+\thispagestyle{empty}
+\vspace*{1.2cm}
+\begin{center}
+{\color{orange}\rule{\linewidth}{3pt}}\\[22pt]
+{\sffamily\fontsize{40}{44}\selectfont\bfseries\color{fonce} Atlas AI}\\[12pt]
+{\sffamily\Large L'assistant intelligent de la banque Atlas Finance}\\[10pt]
+{\large Enterprise AI Challenge 2026/2027 \,·\, Sujet 3}\\[22pt]
+{\color{orange}\rule{\linewidth}{1pt}}\\[26pt]
+{\sffamily\large Yasmine Koulam \quad·\quad Wissal Hattach \quad·\quad Amine Sidki}\\[8pt]
+{\sffamily\color{gris} Rapport de projet \,·\, décembre 2026}
+\end{center}
+
+\vspace{1.6cm}
+\begin{center}
+\begin{tabular}{@{}P{0.31\linewidth}@{\hspace{0.035\linewidth}}p{0.31\linewidth}@{\hspace{0.035\linewidth}}p{0.31\linewidth}@{}}
+\chiffre{20}{documents de la banque} & \chiffre{0,933}{MRR de la recherche} & \chiffre{7}{outils métier pour l'assistant} \\[4pt]
+\chiffre{3}{rôles : client, conseiller, conformité} & \chiffre{5}{tables dans la base} & \chiffre{76}{tests automatiques}
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{retenir}
+\textbf{En une phrase.} Un client pose une question en français ; l'assistant cherche la réponse dans les documents de la banque, demande au modèle de langage quoi faire, puis exécute l'action bancaire demandée, toujours après un contrôle des droits fait dans le code.
+\end{retenir}
+
+\newpage
+\setcounter{tocdepth}{1}
+{\sffamily\tableofcontents}
+\newpage
+
+% ================================================================ 1
+\section{Le projet}
+
+\subsection{Le besoin}
+Atlas Finance est une banque fictive. Ses clients posent des questions sur les produits (taux d'un crédit, plafond d'une carte, frais d'un virement) et veulent agir sur leurs comptes (consulter un solde, bloquer une carte volée, déposer une réclamation). Atlas AI répond à ces deux besoins dans une même conversation.
+
+L'assistant doit répondre \textbf{uniquement} à partir des documents de la banque, citer ses sources, dire « je ne sais pas » hors de ce périmètre, et ne jamais laisser le modèle de langage décider seul des droits d'un utilisateur ou d'une action irréversible.
+
+\subsection{Ce que fait l'assistant}
+\begin{itemize}
+\item \textbf{Répondre aux questions} sur les produits, avec les documents utilisés comme sources.
+\item \textbf{Simuler un crédit} (immobilier, consommation, auto) avec un calcul exact.
+\item \textbf{Consulter} les comptes, les soldes et les cartes d'un client.
+\item \textbf{Bloquer une carte} en deux étapes, avec une confirmation de l'utilisateur.
+\item \textbf{Gérer les réclamations} : ouverture, suivi et file de traitement pour l'équipe conformité.
+\end{itemize}
+
+\subsection{L'équipe}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{3.1cm}LP{4.6cm}@{}}
+\toprule
+\tet{Membre} & \tet{Partie} & \tet{Fichiers principaux}\\
+\midrule
+Yasmine Koulam & Organisation du dépôt, base de données, sécurité, outils métier, référentiel des chiffres & \code{db/}, \code{securite.py}, \code{outils.py}, \code{tarifs.py}\\
+Wissal Hattach & Recherche documentaire (RAG), base documentaire, évaluation & \code{rag.py}, \code{generer_documents.py}, \code{eval/}\\
+Amine Sidki & Intégration du LLM, assistant, interface Streamlit, documents rédigés à la main, diagrammes & \code{llm/}, \code{app.py}, \code{ui/}, \code{docs/}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ================================================================ 2
+\section{Architecture}
+
+Le projet est construit en couches : chaque couche n'utilise que celles du dessous, ce qui permet de tester chacune séparément. Le schéma montre qui appelle quoi ; la couleur indique l'auteur de chaque bloc.
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  bloc/.style={draw, rounded corners=3pt, line width=0.7pt, align=center, minimum height=1.05cm, text width=3.3cm, inner sep=3pt},
+  Y/.style={bloc, fill=cYasmine, draw=bYasmine},
+  W/.style={bloc, fill=cWissal, draw=bWissal},
+  A/.style={bloc, fill=cAmine, draw=bAmine},
+  E/.style={bloc, fill=cExterne, draw=bExterne},
+  fl/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=trait},
+  lab/.style={font=\sffamily\scriptsize, text=gris}
+]
+\node[E, text width=2.4cm] (user) at (1.5,0) {\textbf{Utilisateur}\\[-1pt]{\scriptsize 3 rôles}};
+\node[A] (ui) at (8,0) {\textbf{Interface web}\\[-1pt]{\scriptsize \code{app.py}, \code{ui/}}};
+\node[A] (asst) at (8,-1.9) {\textbf{Assistant}\\[-1pt]{\scriptsize \code{llm/assistant.py}}};
+\node[W] (rag) at (2.5,-3.9) {\textbf{Recherche (RAG)}\\[-1pt]{\scriptsize \code{rag.py}}};
+\node[A] (llm) at (8,-3.9) {\textbf{Client LLM}\\[-1pt]{\scriptsize \code{llm/llm.py}}};
+\node[Y] (outils) at (13.5,-3.9) {\textbf{Outils métier}\\[-1pt]{\scriptsize \code{outils.py}}};
+\node[W] (docs) at (2.5,-5.9) {\textbf{Documents}\\[-1pt]{\scriptsize \code{data/documents/} et index}};
+\node[E] (gem) at (8,-5.9) {\textbf{Gemini (Google)}\\[-1pt]{\scriptsize service externe}};
+\node[Y] (secu) at (13.5,-5.9) {\textbf{Sécurité}\\[-1pt]{\scriptsize \code{securite.py}}};
+\node[Y] (tarifs) at (8,-7.9) {\textbf{Référentiel}\\[-1pt]{\scriptsize \code{tarifs.py}}};
+\node[Y] (db) at (13.5,-7.9) {\textbf{Données}\\[-1pt]{\scriptsize \code{db/} (SQLite)}};
+
+\draw[fl] (user) -- (ui);
+\draw[fl] (ui) -- node[lab, right] {question} (asst);
+\draw[fl] (asst.west) -| node[lab, pos=0.25, above] {1 · cherche} (rag.north);
+\draw[fl] (asst) -- node[lab, right] {2 · demande} (llm);
+\draw[fl] (asst.east) -| node[lab, pos=0.25, above] {3 · exécute} (outils.north);
+\draw[fl] (rag) -- (docs);
+\draw[fl] (llm) -- node[lab, right] {internet} (gem);
+\draw[fl] (outils) -- node[lab, right] {droits} (secu);
+\draw[fl] (secu) -- (db);
+\draw[fl] (ui.east) -- ++(6.1,0) |- node[lab, pos=0.25, left, align=right] {écrans,\\confirmation} ($(outils.east)+(0,0.25)$);
+\draw[fl] (tarifs.west) -| node[lab, pos=0.25, below] {génère les fiches} (docs.south);
+\draw[fl] (tarifs.east) -- ++(1.0,0) |- ($(outils.west)+(0,-0.25)$);
+\end{tikzpicture}
+\end{center}
+
+{\sffamily\scriptsize
+\tikz\fill[cYasmine,draw=bYasmine] (0,0) rectangle (0.32,0.22); Yasmine \quad
+\tikz\fill[cWissal,draw=bWissal] (0,0) rectangle (0.32,0.22); Wissal \quad
+\tikz\fill[cAmine,draw=bAmine] (0,0) rectangle (0.32,0.22); Amine \quad
+\tikz\fill[cExterne,draw=bExterne] (0,0) rectangle (0.32,0.22); hors du code du projet}
+
+\subsection{Le trajet d'une question}
+\begin{enumerate}
+\item L'utilisateur se connecte ; l'interface garde son identité dans la session.
+\item L'interface transmet la question à l'assistant, qui masque d'abord tout numéro de carte ou de RIB.
+\item L'assistant cherche les 4 passages de documents les plus proches de la question (RAG).
+\item Il envoie au modèle les règles, les passages, l'historique récent et la liste fermée des 7 outils.
+\item Le modèle répond par un texte, ou demande un outil. L'assistant exécute alors la fonction de \code{outils.py} avec l'utilisateur de la session, puis renvoie le résultat au modèle (4 allers-retours au plus).
+\item Pour un blocage de carte, l'assistant s'arrête et l'interface demande la confirmation à l'utilisateur.
+\end{enumerate}
+
+\begin{retenir}
+\textbf{Le modèle ne touche jamais la base.} Il ne peut que \emph{demander} un outil. Les droits sont vérifiés dans le code des outils, et l'utilisateur vient toujours de la session, jamais du modèle.
+\end{retenir}
+
+% ================================================================ 3
+\section{Données et sécurité}
+
+\subsection{La base de données}
+La banque fictive tient dans une base SQLite de 5 tables, créée à partir d'un seul fichier, \code{db/schema.sql}. Toutes les requêtes SQL sont regroupées dans \code{db/repository.py} et reçoivent leurs valeurs en paramètres, ce qui empêche l'injection SQL.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}LP{5.2cm}@{}}
+\toprule
+\tet{Table} & \tet{Contenu} & \tet{Contraintes}\\
+\midrule
+\code{utilisateurs} & identifiant, mot de passe haché, rôle, nom, conseiller attitré & rôle : client, conseiller ou conformité\\
+\code{comptes} & client, type, RIB, solde en centimes & courant ou épargne ; RIB unique\\
+\code{cartes} & client, compte, numéro, type, statut & Classic, Gold, Platinum ; active ou bloquée\\
+\code{reclamations} & client, catégorie, description, statut, date & « ouverte » à la création\\
+\code{audit} & date, utilisateur, action, détails, décision & ajout seul\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Les soldes sont stockés en centimes entiers, pour éviter les erreurs d'arrondi. Le journal d'audit est en \textbf{ajout seul} : deux déclencheurs (triggers) refusent toute modification ou suppression d'une ligne. Le script \code{db/seed.py} crée la banque de test : 5 utilisateurs, 3 comptes et 3 cartes (annexe).
+
+\subsection{La sécurité}
+Toute la sécurité est dans \code{securite.py}, et elle s'applique dans le code, avant chaque action.
+
+\begin{itemize}
+\item \textbf{Connexion.} Les mots de passe sont hachés avec bcrypt. Un refus n'enregistre que l'identifiant, jamais le mot de passe.
+\item \textbf{Droits par rôle.} Une table \code{PERMISSIONS} dit quel rôle peut faire quelle action ; une action inconnue est refusée par défaut. Le périmètre limite ensuite les clients visibles.
+\item \textbf{Masquage.} Un numéro de carte devient \code{**** **** **** 1234} ; un RIB ne garde que ses 4 derniers chiffres. Toute suite de 13 à 24 chiffres dans un texte libre est masquée.
+\item \textbf{Journal d'audit.} Chaque action, autorisée ou refusée, est enregistrée avec des détails masqués. Seule la conformité peut le lire.
+\end{itemize}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}LL@{}}
+\toprule
+\tet{Rôle} & \tet{Clients visibles} & \tet{Ce qui lui est interdit}\\
+\midrule
+client & lui-même & journal d'audit, file des réclamations\\
+conseiller & les clients dont il est le conseiller attitré & journal d'audit, file des réclamations\\
+conformité & tous les clients & ouvrir une réclamation ; bloquer une carte sauf pour fraude\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ================================================================ 4
+\section{Les outils métier}
+
+Les outils de \code{outils.py} sont les seules actions que l'assistant peut demander. Chacun suit les mêmes étapes : vérifier les droits, appliquer la règle métier, lire ou écrire les données, journaliser, renvoyer un résultat masqué. Tous les chiffres (taux, frais, plafonds, délais) viennent d'un seul fichier, \code{tarifs.py}, dont partent aussi les documents générés.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{4.6cm}L@{}}
+\toprule
+\tet{Outil} & \tet{Rôle}\\
+\midrule
+\code{simuler_credit} & mensualité, total remboursé et intérêts, dans les bornes du produit\\
+\code{consulter_solde} & comptes et soldes d'un client, RIB masqués\\
+\code{lister_cartes} & cartes d'un client, numéros masqués\\
+\code{demander_blocage_carte} & prépare un blocage (perte, vol, fraude) sans rien bloquer\\
+\code{ouvrir_reclamation} & enregistre une réclamation, renvoie son numéro et les délais\\
+\code{suivre_reclamations} & statut des réclamations d'un client\\
+\code{reclamations_a_traiter} & réclamations non fermées, fraudes en premier (conformité)\\
+\midrule
+\code{confirmer_blocage_carte} & exécute le blocage ; appelé \textbf{seulement par l'interface}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Simulation de crédit}
+La mensualité suit la formule des mensualités constantes, avec $C$ le capital, $t$ le taux annuel divisé par 12 et $n$ la durée en mois :
+\[ M = \frac{C \times t}{1 - (1+t)^{-n}} \]
+Le calcul utilise des nombres décimaux exacts et l'arrondi bancaire au centime. Exemple : un crédit auto (5,9 \%) de 120 000 MAD sur 60 mois donne \textbf{2 314,36 MAD} par mois, soit 18 861,60 MAD d'intérêts.
+
+\subsection{Blocage de carte en deux étapes}
+Un blocage est définitif. Le modèle peut donc seulement le préparer ; la confirmation passe par l'interface.
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\sffamily\small,
+  st/.style={draw=bYasmine, fill=cYasmine, rounded corners=3pt, line width=0.7pt, align=center, text width=3.2cm, minimum height=1.25cm, inner sep=3pt},
+  ok/.style={draw=bWissal, fill=cWissal, rounded corners=3pt, line width=0.7pt, align=center, text width=2.6cm, minimum height=1.25cm},
+  ko/.style={draw=bExterne, fill=cExterne, rounded corners=3pt, line width=0.7pt, align=center, text width=3.6cm, minimum height=0.9cm},
+  fl/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, draw=trait},
+  lab/.style={font=\sffamily\scriptsize, text=gris}
+]
+\node[st] (d) at (0.4,0) {\textbf{1. Demande}\\[-1pt]{\scriptsize par le modèle, valable 120 s}};
+\node[st] (c) at (5.2,0) {\textbf{2. Confirmation}\\[-1pt]{\scriptsize 4 derniers chiffres saisis dans l'interface}};
+\node[ok] (b) at (11.2,0) {\textbf{Carte bloquée}\\[-1pt]{\scriptsize journalisé}};
+\node[ko] (a) at (5.2,-2.1) {\textbf{Blocage annulé}\\[-1pt]{\scriptsize délai dépassé ou chiffres faux}};
+\draw[fl] (d) -- (c);
+\draw[fl] (c) -- node[lab, above=1pt] {chiffres corrects} (b);
+\draw[fl] (c) -- (a);
+\end{tikzpicture}
+\end{center}
+Chaque demande porte un identifiant impossible à deviner, que le modèle ne voit jamais, et ne sert qu'une seule fois.
+
+\subsection{Réclamations}
+Le cycle prévu est : ouverte, en cours, fermée. À l'ouverture, la catégorie doit appartenir à la liste de \code{tarifs.py} (fraude, frais, carte, credit, autre) et les numéros écrits dans la description sont masqués. Le client reçoit tout de suite son numéro et les délais : accusé de réception sous 2 jours, réponse sous 15 jours, ou 5 jours pour une fraude, traitée en priorité. La conformité voit la file des réclamations non fermées, fraudes en premier.
+
+% ================================================================ 5
+\section{La recherche documentaire (RAG)}
+
+Le RAG permet à l'assistant de répondre à partir des documents d'Atlas Finance et non des connaissances générales du modèle. Il doit retrouver les bons passages, citer leur document d'origine et signaler les questions hors du périmètre.
+
+\subsection{La base documentaire}
+La base compte \textbf{20 documents} en Markdown : comptes, crédits, cartes, grille tarifaire, conditions générales, opérations courantes, ouverture et clôture de compte, banque en ligne, glossaire, FAQ, guide contre la fraude, procédures d'opposition et de réclamation. Le script \code{generer_documents.py} produit 10 de ces documents à partir de \code{tarifs.py} : un taux modifié à un seul endroit se retrouve partout.
+
+\subsection{Le fonctionnement}
+\begin{enumerate}
+\item \textbf{Découpage.} Un passage par section « \#\# », préfixé par « titre du document : titre de la section », pour rester compréhensible seul. La base compte 144 passages.
+\item \textbf{Vectorisation.} Chaque passage devient un vecteur de 384 nombres (modèle multilingue \code{paraphrase-multilingual-MiniLM-L12-v2}), normalisé.
+\item \textbf{Index.} Les vecteurs sont rangés dans un index FAISS ; le produit scalaire de vecteurs normalisés est la similarité cosinus.
+\item \textbf{Recherche.} La question est vectorisée avec le même modèle ; l'index renvoie les 4 passages les plus proches et leur score.
+\item \textbf{Refus.} Si le meilleur score est inférieur à 0,35, la question est jugée hors du périmètre.
+\end{enumerate}
+
+\textbf{Mise à jour incrémentale.} Chaque passage est identifié par l'empreinte SHA-256 de son texte, et son vecteur est gardé en cache. Après une modification, seuls les passages nouveaux ou changés sont recalculés. Exemple mesuré sur une première version de la base : l'ajout d'une carte n'a recalculé que 6 passages sur 65.
+
+% ================================================================ 6
+\section{Le modèle de langage et l'assistant}
+
+\subsection{Le choix du modèle}
+Une première version utilisait Gemma en local avec Ollama. Elle a été remplacée par l'API Gemini de Google, ce qui évite d'héberger le modèle. Le modèle par défaut est \code{gemma-4-26b-a4b-it}, modifiable par la variable \code{ATLAS_MODELE}. La clé d'API est lue dans le fichier \code{.env}, qui n'est jamais versionné.
+
+\subsection{L'assistant}
+\code{llm/llm.py} convertit la conversation au format de l'API, gère l'appel d'outils et refait jusqu'à deux tentatives quand le service est saturé. \code{llm/assistant.py} orchestre le tout : \code{repondre(utilisateur, question, historique)} renvoie la réponse, ses sources et, s'il y a lieu, un blocage à confirmer. Un mode console permet d'essayer l'assistant sans interface.
+
+Les règles de sécurité sont appliquées dans le code, pas seulement dans le prompt :
+\begin{itemize}
+\item seuls les 7 outils de la liste sont acceptés, avec leurs seuls paramètres déclarés ;
+\item l'utilisateur vient de la session ; le modèle ne peut pas le choisir ;
+\item le modèle ne peut pas confirmer un blocage et ne reçoit jamais son identifiant ;
+\item les numéros de carte et les RIB sont masqués en entrée et en sortie ;
+\item hors des documents et sans appel d'outil, l'assistant répond qu'il ne sait pas, sauf pour demander une précision.
+\end{itemize}
+
+\subsection{Confidentialité}
+Les questions, les noms, les soldes consultés et les passages de documents sont envoyés aux serveurs de Google. Les données du projet sont fictives ; une vraie banque devrait utiliser un modèle hébergé en interne.
+
+% ================================================================ 7
+\section{L'interface}
+
+L'interface Streamlit (\code{app.py} et \code{ui/}) commence par une page de connexion. Le menu dépend du rôle :
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{4.2cm}L@{}}
+\toprule
+\tet{Page} & \tet{Contenu}\\
+\midrule
+Assistant & conversation, sources sous chaque réponse, confirmation du blocage\\
+Comptes et cartes & soldes, cartes, blocage depuis la page\\
+Simulateur de crédit & simulation et échéancier annuel\\
+Réclamations & ouverture, suivi, file de traitement pour la conformité\\
+Journal d'audit & réservé à la conformité\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Les conseillers choisissent un de leurs clients, la conformité n'importe quel client. Les pages passent toujours par \code{outils.py} ou \code{securite.py}, jamais directement par la base : les droits et l'audit restent centralisés. Les lectures sont mémorisées par page, pour que chaque rafraîchissement de l'écran ne remplisse pas le journal.
+
+Les maquettes d'écran ont été confrontées au code ; en cas d'écart, l'interface suit le code. Par exemple, les données sans source réelle (historique du solde, réseau de la carte) ont été retirées.
+
+% ================================================================ 8
+\section{Évaluation et tests}
+
+\subsection{Qualité de la recherche}
+Le jeu de test \code{eval/questions.json} compte 20 questions annotées : 15 dans le périmètre et 5 hors du périmètre, dont un piège (un « crédit étudiant » qui n'existe pas).
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{5.4cm}P{1.6cm}L@{}}
+\toprule
+\tet{Mesure} & \tet{Valeur} & \tet{Lecture}\\
+\midrule
+MRR (15 questions) & 0,933 & bon document en tête 13 fois sur 15, au rang 2 sinon\\
+P@1 & 0,867 & 13 questions sur 15\\
+P@4 moyenne & 0,783 & plafonnée : 1 à 3 documents pertinents pour 4 passages\\
+Questions valides refusées & 0 / 15 & aucune question valide écartée\\
+Questions hors sujet refusées & 4 / 5 & le « crédit étudiant » passe le seuil\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Les questions hors sujet obtiennent au plus 0,269 et la question valide la plus faible 0,617 : le seuil de 0,35 se place dans cet écart. Le « crédit étudiant » (0,598) ressemble trop aux vrais crédits pour être écarté par le seuil ; c'est la consigne du prompt qui le fait refuser. Chaque évaluation peut être enregistrée dans MLflow (\code{python eval/eval_rag.py --mlflow}) : paramètres, mesures et détail par question.
+
+\subsection{Test de bout en bout}
+L'assistant complet (RAG, outils et Gemma via l'API Gemini) a été essayé en console.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{5.6cm}L@{}}
+\toprule
+\tet{Question} & \tet{Réponse de l'assistant}\\
+\midrule
+Quel est le taux du crédit auto ? & 5,9 \% par an, avec ses sources\\
+Quel est le taux du crédit étudiant ? & « Je ne sais pas. »\\
+Quel temps fait-il à Rabat ? & « Je ne sais pas » ; aucune source\\
+Combien coûte le remplacement d'une carte ? & 100 MAD, avec ses sources\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Tests automatiques}
+Le projet compte \textbf{76 tests automatiques} (pytest). L'assistant y est testé avec un modèle simulé, sans réseau.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{5.6cm}P{1.1cm}L@{}}
+\toprule
+\tet{Fichier} & \tet{Tests} & \tet{Ce qui est vérifié}\\
+\midrule
+\code{tests/test_repository.py} & 6 & lectures et écritures dans la base\\
+\code{tests/test_securite.py} & 19 & masquage, connexion, droits, journal en ajout seul\\
+\code{tests/test_outils.py} & 29 & crédit, soldes, cartes, blocage, réclamations\\
+\code{tests/test_documents.py} & 8 & documents générés conformes à \code{tarifs.py}\\
+\code{tests/test_rag_incremental.py} & 8 & index : aucun recalcul inutile\\
+\code{llm/tests/} & 6 & outils, confirmation interdite au modèle, masquage\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ================================================================ 9
+\section{Organisation du travail}
+\begin{itemize}
+\item \textbf{Dépôt GitHub privé}, branche \code{main} protégée : une branche et une pull request par tâche, relue avant d'être fusionnée.
+\item \textbf{Messages de commit} au format Conventional Commits (\code{feat:}, \code{fix:}, \code{test:}, \code{docs:}).
+\item \textbf{Construction en couches} : configuration, données, accès aux données, sécurité, outils, puis RAG, LLM, assistant et interface.
+\item \textbf{Une seule source} pour les chiffres (\code{tarifs.py}) et pour les catégories de réclamation, partagée par le code, les documents et les tests.
+\end{itemize}
+
+% ================================================================ 10
+\needspace{14\baselineskip}
+\section{Limites et perspectives}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{3cm}LL@{}}
+\toprule
+\tet{Partie} & \tet{Limite connue} & \tet{Suite possible}\\
+\midrule
+RAG & le seuil ne détecte pas un produit absent mais proche & recherche hybride avec BM25 ; refus guidé par le prompt\\
+RAG & 10 documents rédigés à la main ne sont pas synchronisés avec \code{tarifs.py} & les générer aussi, ou ajouter des tests de cohérence\\
+Assistant & la recherche ne porte que sur la dernière question & reformuler la question avec l'historique\\
+Assistant & une salutation peut recevoir « je ne sais pas » & traiter les salutations à part\\
+Outils & le statut d'une réclamation ne change pas encore & une fonction \code{traiter_reclamation} ; la colonne existe déjà\\
+Outils & la simulation ne vérifie ni l'apport ni le taux d'endettement de 40 \% & apport et revenus en paramètres facultatifs\\
+Classement & la catégorie d'une réclamation est choisie par l'utilisateur & un classifieur entraîné sur les 270 phrases déjà annotées\\
+Évaluation & 20 questions écrites par l'équipe & une évaluation automatique de bout en bout\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ================================================================ 11
+\section{Conclusion}
+Atlas AI répond aux questions sur les produits à partir des seuls documents de la banque, avec un MRR de 0,933, et sait dire qu'il ne sait pas. Il exécute de vraies actions bancaires sans jamais laisser le modèle décider des droits : les contrôles, le masquage et le journal d'audit sont dans le code, et 76 tests automatiques les vérifient. Chaque partie a été pensée pour accueillir la suite, comme le traitement des réclamations ou le classement automatique, sans tout reprendre.
+
+% ================================================================ annexe
+\appendix
+\section{Lancer le projet}
+Dans un terminal PowerShell, à la racine du projet :
+\begin{tcolorbox}[enhanced,colback=pale,colframe=clair,boxrule=0.6pt,arc=2mm,fontupper=\ttfamily\small,left=8pt]
+python -m venv .venv\\
+.venv\textbackslash Scripts\textbackslash Activate.ps1\\
+python -m pip install -r requirements.txt\\
+python -m db.seed\\
+streamlit run app.py
+\end{tcolorbox}
+La clé d'API se place dans le fichier \code{.env} : \code{GEMINI_API_KEY=...}. Le premier lancement télécharge le modèle de vectorisation (environ 500 Mo).
+
+\needspace{12\baselineskip}
+Autres commandes utiles :
+\begin{tcolorbox}[enhanced,colback=pale,colframe=clair,boxrule=0.6pt,arc=2mm,fontupper=\ttfamily\small,left=8pt]
+\# Assistant en console\\
+python llm/assistant.py client.salma\\[4pt]
+\# Tests automatiques\\
+\$env:PYTHONPATH = ".;llm"\\
+python -m pytest\\[4pt]
+\# Évaluation du RAG, enregistrée dans MLflow\\
+python eval/eval\_rag.py -{}-mlflow\\
+mlflow ui -{}-backend-store-uri sqlite:///mlflow.db
+\end{tcolorbox}
+
+\subsection*{Comptes de test}
+Mot de passe commun : \code{atlas2026} (données fictives).
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}P{4.4cm}P{2.6cm}L@{}}
+\toprule
+\tet{Identifiant} & \tet{Rôle} & \tet{Remarque}\\
+\midrule
+\code{client.salma} & client & suivie par Nadia\\
+\code{client.karim} & client & suivi par Youssef\\
+\code{conseiller.nadia} & conseiller & \\
+\code{conseiller.youssef} & conseiller & \\
+\code{conformite.omar} & conformité & accès au journal d'audit\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
