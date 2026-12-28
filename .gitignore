@@ -5,3 +5,7 @@ __pycache__/
 mlruns/
 db/atlas.db
 data/index/
+
+mlflow.db
+mlruns/
+mlartifacts/
