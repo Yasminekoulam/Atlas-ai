@@ -4,5 +4,6 @@ pytest
 sentence-transformers
 faiss-cpu
 numpy
-
+streamlit
 mlflow
+

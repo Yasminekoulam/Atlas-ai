@@ -39,6 +39,10 @@ def get_utilisateur(utilisateur_id):
     return _premier(_lire("SELECT * FROM utilisateurs WHERE id = ?", (utilisateur_id,)))
 
 
+def get_clients():
+    return _lire("SELECT id, nom_complet FROM utilisateurs WHERE role = 'client' ORDER BY nom_complet")
+
+
 # --- Comptes ---
 
 def get_comptes_du_client(client_id):
