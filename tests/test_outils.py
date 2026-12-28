@@ -1,4 +1,6 @@
 """Tests (outils métier). Lancer depuis la racine :  python -m pytest"""
+from decimal import Decimal
+
 import pytest
 
 from db import seed , repository
@@ -193,3 +195,17 @@ def test_conformite_voit_tout_avec_les_fraudes_en_premier():
 
 def test_liste_a_traiter_reservee_a_la_conformite():
     assert reclamations_a_traiter(connecter("client.salma"))["ok"] is False
+
+def test_echeancier_annuel_retombe_sur_le_total():
+    simulation = {"montant": "100000", "mensualite": "2003.79", "taux_annuel_pourcent": 7.5, "duree_mois": 60}
+    annees = outils.echeancier_annuel(simulation)
+    assert len(annees) == 5
+    assert sum(a["capital"] for a in annees) == 100000
+    assert sum(a["interets"] for a in annees) == Decimal("20227.40")
+
+
+def test_liste_des_clients_selon_le_perimetre():
+    noms = lambda i: [c["nom"] for c in outils.lister_clients(connecter(i))["clients"]]
+    assert noms("conseiller.nadia") == ["Salma Idrissi"]
+    assert noms("conformite.omar") == ["Karim Benali", "Salma Idrissi"]
+    assert outils.lister_clients(connecter("client.salma"))["ok"] is False

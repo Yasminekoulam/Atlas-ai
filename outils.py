@@ -67,6 +67,38 @@ def simuler_credit(utilisateur, type_credit, montant, duree_mois):
         "frais_dossier": produit["frais_dossier"],
     }
 
+def echeancier_annuel(simulation):
+    """Capital et intérêts remboursés chaque année, à partir d'une simulation réussie."""
+    reste = Decimal(simulation["montant"])
+    mensualite = Decimal(simulation["mensualite"])
+    taux = Decimal(str(simulation["taux_annuel_pourcent"])) / 100 / 12
+    annees = []
+    for mois in range(simulation["duree_mois"]):
+        if mois % 12 == 0:
+            annees.append({"annee": len(annees) + 1, "capital": Decimal(0), "interets": Decimal(0)})
+        dernier = mois == simulation["duree_mois"] - 1
+        capital = reste if dernier else mensualite - _arrondir(reste * taux)   # le dernier mois solde le prêt
+        annees[-1]["capital"] += capital
+        annees[-1]["interets"] += mensualite - capital
+        reste -= capital
+    return annees
+
+
+# ---------------------------------------------------------------------------
+# Clients visibles (pour le sélecteur de l'interface)
+# ---------------------------------------------------------------------------
+
+def lister_clients(utilisateur):
+    """Les clients de son périmètre : portefeuille du conseiller, tous pour la conformité."""
+    if not verifier_acces(utilisateur, "lister_clients"):
+        journaliser(utilisateur, "lister_clients", "refuse")
+        return REFUS
+    clients = [{"client_id": c["id"], "nom": c["nom_complet"]} for c in repository.get_clients()
+               if verifier_acces(utilisateur, "lister_clients", client_id=c["id"])]
+    journaliser(utilisateur, "lister_clients", "autorise")
+    return {"ok": True, "clients": clients}
+
+
 # ---------------------------------------------------------------------------
 # 2. Consulter un solde
 # ---------------------------------------------------------------------------
@@ -199,6 +231,16 @@ def confirmer_blocage_carte(utilisateur, action_id, quatre_derniers_chiffres):
                    f"et arrive sous {opposition['delai_remplacement_jours_ouvrables']} jours ouvrables.",
     }
 
+def annuler_blocage_carte(utilisateur, action_id):
+    """Abandonne une demande de blocage (bouton « Annuler » de l'interface)."""
+    action = _ACTIONS_EN_ATTENTE.get(action_id)
+    if action is None or action["utilisateur_id"] != utilisateur["id"]:
+        return {"ok": False, "erreur": "Aucune demande de blocage en attente."}
+    del _ACTIONS_EN_ATTENTE[action_id]
+    journaliser(utilisateur, "bloquer_carte", "annule", {"carte_id": action["carte_id"], "raison": "abandon"})
+    return {"ok": True, "message": "Blocage annulé."}
+
+
 # ---------------------------------------------------------------------------
 # 4. Réclamations
 # ---------------------------------------------------------------------------
@@ -293,4 +335,6 @@ def reclamations_a_traiter(utilisateur):
 
     reclamations = repository.get_reclamations_non_fermees()
     journaliser(utilisateur, "reclamations_a_traiter", "autorise")
-    return {"ok": True, "reclamations": [_format_reclamation(r) for r in reclamations]}
+    return {"ok": True, "reclamations": [
+        {**_format_reclamation(r), "client": repository.get_utilisateur(r["client_id"])["nom_complet"]}
+        for r in reclamations]}

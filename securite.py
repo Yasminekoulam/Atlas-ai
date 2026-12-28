@@ -56,6 +56,7 @@ PERMISSIONS = {
     "bloquer_carte":      {"client", "conseiller", "conformite"},
     "ouvrir_reclamation": {"client", "conseiller"},
     "consulter_audit":    {"conformite"},
+    "lister_clients":     {"conseiller", "conformite"},
     "lister_cartes":      {"client", "conseiller", "conformite"},
     "suivre_reclamations": {"client", "conseiller", "conformite"},
     "reclamations_a_traiter": {"conformite"},
@@ -106,4 +107,9 @@ def lire_journal(utilisateur, limite=50):
     if not verifier_acces(utilisateur, "consulter_audit"):
         journaliser(utilisateur, "consulter_audit", "refuse")
         return None
-    return repository.get_audit(limite)
+    lignes = repository.get_audit(limite)
+    for ligne in lignes:   # identifiant et rôle, pour l'affichage (jamais l'empreinte)
+        auteur = repository.get_utilisateur(ligne["utilisateur_id"]) if ligne["utilisateur_id"] else None
+        ligne["identifiant"] = auteur["identifiant"] if auteur else "inconnu"
+        ligne["role"] = auteur["role"] if auteur else "aucun"
+    return lignes
