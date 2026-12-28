@@ -9,3 +9,8 @@ data/index/
 mlflow.db
 mlruns/
 mlartifacts/
+
+lora/adaptateur/
+camembert/
+.pytest_cache/
+lora/reponses_*.json
