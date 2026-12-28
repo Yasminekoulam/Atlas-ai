@@ -16,6 +16,14 @@ Test en console (depuis la racine) : python assistant.py client.salma
 """
 import json
 import sys
+from pathlib import Path
+
+# Le script est dans llm/, tandis que rag.py, outils.py et securite.py sont
+# à la racine du projet. Ajoute cette racine pour permettre les imports
+# aussi bien avec `python llm/assistant.py` qu'en lançant depuis llm/.
+RACINE_PROJET = Path(__file__).resolve().parent.parent
+if str(RACINE_PROJET) not in sys.path:
+    sys.path.insert(0, str(RACINE_PROJET))
 
 import llm
 import outils
