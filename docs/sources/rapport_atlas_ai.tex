@@ -98,8 +98,8 @@ F9 & \code{questions.json} $\to$ \code{eval_rag} & 20 questions ; P@k, MRR et re
 
 \clearpage
 \section{Diagramme de classes de la couche données}
-Il représente les cinq tables SQLite définies dans \code{db/schema.sql} et leurs relations.
-\begin{center}\includegraphics[width=0.85\linewidth,height=0.7\textheight,keepaspectratio]{diagrammes/classes.pdf}\end{center}
+Il représente les cinq tables SQLite définies dans \code{db/schema.sql} et leurs relations. Chaque classe regroupe les fonctions de \code{repository}, \code{outils} et \code{securite} qui la concernent ; elles sont définies dans ces modules et non comme des méthodes Python.
+\begin{center}\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{diagrammes/classes.pdf}\end{center}
 
 \clearpage
 \section{Diagrammes de séquence}
