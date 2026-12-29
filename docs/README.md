@@ -33,6 +33,15 @@ class Utilisateur {
   +text role
   +text nom_complet
   +int conseiller_id FK
+  +get_utilisateur(utilisateur_id)
+  +get_utilisateur_par_identifiant(identifiant)
+  +get_clients()
+  +verifier_identifiants(identifiant, mot_de_passe)
+  +verifier_acces(utilisateur, action, client_id)
+  +est_dans_le_perimetre(utilisateur, client_id)
+  +lister_clients(utilisateur)
+  +simuler_credit(utilisateur, type_credit, montant, duree_mois)
+  +echeancier_annuel(simulation)
 }
 class Compte {
   <<table>>
@@ -41,6 +50,10 @@ class Compte {
   +text type
   +text rib UNIQUE
   +int solde_centimes
+  +get_compte(compte_id)
+  +get_comptes_du_client(client_id)
+  +consulter_solde(utilisateur, client_id)
+  +masquer_rib(rib)
 }
 class Carte {
   <<table>>
@@ -50,6 +63,14 @@ class Carte {
   +text numero UNIQUE
   +text type
   +text statut
+  +get_carte(carte_id)
+  +get_cartes_du_client(client_id)
+  +lister_cartes(utilisateur, client_id)
+  +demander_blocage_carte(utilisateur, carte_id, motif)
+  +confirmer_blocage_carte(utilisateur, action_id, chiffres)
+  +annuler_blocage_carte(utilisateur, action_id)
+  +bloquer_carte(carte_id)
+  +masquer_carte(numero)
 }
 class Reclamation {
   <<table>>
@@ -59,6 +80,14 @@ class Reclamation {
   +text description
   +text statut
   +text date_creation
+  +creer_reclamation(client_id, categorie, description)
+  +get_reclamations_du_client(client_id)
+  +get_reclamations_non_fermees()
+  +ouvrir_reclamation(utilisateur, categorie, description, client_id)
+  +suivre_reclamations(utilisateur, client_id)
+  +reclamations_a_traiter(utilisateur)
+  -_format_reclamation(reclamation)
+  -_delais_reclamation(categorie)
 }
 class Audit {
   <<table, ajout seul>>
@@ -68,6 +97,11 @@ class Audit {
   +text action
   +text details
   +text decision
+  +journaliser(utilisateur, action, decision, details)
+  +ajouter_audit(utilisateur_id, action, details, decision)
+  +lire_journal(utilisateur, limite)
+  +get_audit(limite)
+  +masquer_texte(texte)
 }
 
 Utilisateur "0..1" --> "0..*" Utilisateur : conseille
